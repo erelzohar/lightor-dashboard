@@ -48,6 +48,10 @@ describe('the paid designs (LT-570)', () => {
     }
   });
 
+  it("crowns LT-744's pendulum hero", () => {
+    expect(isPaidDesign('hero', 'pendulum')).toBe(true);
+  });
+
   it("crowns LT-605's live-colours hero and the floating stage, not the wall, its ledge or the 3D button", () => {
     expect(isPaidDesign('hero', 'mesh')).toBe(true);
     expect(isPaidDesign('productPage', 'stage')).toBe(true);
