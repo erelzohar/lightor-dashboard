@@ -1419,11 +1419,28 @@
       "stay": "Quedarme en mi cuenta"
     }
   },
+  "emailCode": {
+    "label": "Código de verificación",
+    "confirm": "Confirmar",
+    "wrong": "El código no es correcto, inténtalo de nuevo.",
+    "expired": "Este código ya no es válido. Pide uno nuevo.",
+    "tooMany": "Demasiados intentos. Vuelve a intentarlo en unos minutos.",
+    "failed": "Algo salió mal, inténtalo de nuevo.",
+    "resend": "Enviar un código nuevo",
+    "resendIn": "Enviar un código nuevo ({{s}})",
+    "resent": "Código nuevo enviado"
+  },
+  "emailCodeGate": {
+    "title": "Verifiquemos tu correo",
+    "body": "Enviamos un código de 6 dígitos a {{email}}. Introdúcelo aquí para empezar a crear tu sitio.",
+    "sendCode": "Envíame un código",
+    "spam": "¿No te llegó? Revisa la carpeta de spam."
+  },
   "verifyGate": {
     "title": "Se requiere verificación de correo",
     "desc": "Enviamos un enlace de verificación a {{email}}. Verifica tu dirección para seguir usando el panel.",
     "iVerified": "Ya verifiqué - comprobar de nuevo",
-    "resend": "Reenviar enlace de verificación",
+    "codeHint": "Pulsa el enlace del correo o introduce aquí el código que contiene.",
     "signOut": "Cerrar sesión",
     "stillUnverified": "Aún sin verificar - revisa tu bandeja de entrada"
   },

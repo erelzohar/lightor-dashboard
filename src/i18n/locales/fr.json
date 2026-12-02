@@ -1419,11 +1419,28 @@
       "stay": "Rester dans mon compte"
     }
   },
+  "emailCode": {
+    "label": "Code de vérification",
+    "confirm": "Valider",
+    "wrong": "Ce code n'est pas bon, réessayez.",
+    "expired": "Ce code n'est plus valable. Demandez-en un nouveau.",
+    "tooMany": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "failed": "Une erreur est survenue, réessayez.",
+    "resend": "Envoyer un nouveau code",
+    "resendIn": "Envoyer un nouveau code ({{s}})",
+    "resent": "Nouveau code envoyé"
+  },
+  "emailCodeGate": {
+    "title": "Vérifions votre e-mail",
+    "body": "Nous avons envoyé un code à 6 chiffres à {{email}}. Saisissez-le ici pour commencer à créer votre site.",
+    "sendCode": "M'envoyer un code",
+    "spam": "Rien reçu ? Vérifiez vos spams."
+  },
   "verifyGate": {
     "title": "Vérification de l'e-mail requise",
     "desc": "Nous avons envoyé un lien de vérification à {{email}}. Vérifiez votre adresse pour continuer à utiliser le tableau de bord.",
     "iVerified": "J'ai vérifié - revérifier",
-    "resend": "Renvoyer le lien de vérification",
+    "codeHint": "Cliquez sur le lien de l'e-mail, ou saisissez ici le code qu'il contient.",
     "signOut": "Se déconnecter",
     "stillUnverified": "Toujours non vérifié - consultez votre boîte de réception"
   },

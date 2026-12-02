@@ -11,6 +11,8 @@ import {
   deleteAccount,
   changePassword,
   resendVerification,
+  verifyEmailCode,
+  EmailCodeError,
 } from '../../services/authApi';
 import globals from '../../services/globals';
 
@@ -294,5 +296,31 @@ describe('authApi', () => {
     await resendVerification('jane@biz.com');
 
     expect(post).toHaveBeenCalledWith(`${authUrl}resend-verification`, { email: 'jane@biz.com' });
+  });
+  // LT-746: the email's 6-digit code, from a signed-in owner.
+  describe('verifyEmailCode', () => {
+    it('posts the code with the session and returns the account', async () => {
+      const post = vi.spyOn(apiClient, 'post').mockResolvedValue(ok({ success: true, data: { _id: 'u1', isVerified: true } }));
+      await expect(verifyEmailCode('123456')).resolves.toEqual({ _id: 'u1', isVerified: true });
+      expect(post).toHaveBeenCalledWith(`${authUrl}verify-email-code`, { code: '123456' }, expect.objectContaining({ withCredentials: true }));
+    });
+
+    it.each([
+      [400, 'EMAIL_CODE_INVALID', 'invalid'],
+      [400, 'EMAIL_CODE_EXPIRED', 'expired'],
+      [429, undefined, 'rate'],
+      [500, undefined, 'other'],
+    ])('tells a %s %s apart as %s', async (status, code, reason) => {
+      vi.spyOn(apiClient, 'post').mockRejectedValue({ response: { status, data: { success: false, code } } });
+      const error = await verifyEmailCode('123456').catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(EmailCodeError);
+      expect((error as EmailCodeError).reason).toBe(reason);
+    });
+
+    it('takes no answer at all as "other"', async () => {
+      vi.spyOn(apiClient, 'post').mockRejectedValue(new Error('Network Error'));
+      const error = await verifyEmailCode('123456').catch((e: unknown) => e);
+      expect((error as EmailCodeError).reason).toBe('other');
+    });
   });
 });

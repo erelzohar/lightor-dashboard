@@ -42,6 +42,7 @@ import { BlogPagePanel, PostPagePanel, previewPostsOf } from '../components/site
 import { withBlogSection } from '../utils/blogLooks';
 import { fieldLabel, sectionLabel, vocabLang } from '../components/siteEditor/labels';
 import SiteBuilder from './SiteBuilder';
+import EmailCodeGate from '../components/auth/EmailCodeGate';
 import type { WebConfig } from '../types';
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/segmented-tabs';
 import { publicSiteUrlOf, siteUrlOf } from '../utils/siteUrl';
@@ -92,6 +93,10 @@ const SiteEditor: React.FC = () => {
     if (auth.user?.webConfig_id) {
       return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
     }
+    // LT-746: the server builds no site for an owner who has proven neither the
+    // email nor a phone; the code from the email comes first, then the builder.
+    const user = auth.user;
+    if (user && user.role !== 'admin' && !user.isVerified && !user.phoneVerifiedAt) return <EmailCodeGate />;
     return <SiteBuilder />;
   }
   return <Editor key={webConfig._id} saved={editable ?? webConfig} />;

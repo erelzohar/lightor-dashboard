@@ -1415,11 +1415,28 @@
       "stay": "Stay in my account"
     }
   },
+  "emailCode": {
+    "label": "Verification code",
+    "confirm": "Confirm",
+    "wrong": "That code isn't right. Please try again.",
+    "expired": "This code is no longer valid. Send a new one.",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "failed": "Something went wrong. Please try again.",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code ({{s}})",
+    "resent": "New code sent"
+  },
+  "emailCodeGate": {
+    "title": "Let's verify your email",
+    "body": "We sent a 6-digit code to {{email}}. Enter it here to start building your site.",
+    "sendCode": "Send me a code",
+    "spam": "Didn't get it? Check your spam folder."
+  },
   "verifyGate": {
     "title": "Email verification required",
     "desc": "We sent a verification link to {{email}}. Verify your address to keep using the dashboard.",
     "iVerified": "I've verified - check again",
-    "resend": "Resend verification link",
+    "codeHint": "Tap the link in the email, or enter its code here.",
     "signOut": "Sign out",
     "stillUnverified": "Still unverified - check your inbox"
   },

@@ -267,6 +267,41 @@ export const resendVerification = async (email: string): Promise<void> => {
   await apiClient.post(`${globals.authUrl}resend-verification`, { email });
 };
 
+/** Why an email code was refused (LT-746): wrong, too old, asked too often, or anything else. */
+export type EmailCodeFailure = 'invalid' | 'expired' | 'rate' | 'other';
+
+export class EmailCodeError extends Error {
+  readonly reason: EmailCodeFailure;
+  constructor(reason: EmailCodeFailure) {
+    super(`Email code refused: ${reason}`);
+    this.name = 'EmailCodeError';
+    this.reason = reason;
+  }
+}
+
+/**
+ * LT-746: the signed-in owner proves the email with the 6-digit code it was
+ * sent. The server answers with the account (as /auth/me does), or 400 with
+ * EMAIL_CODE_INVALID / EMAIL_CODE_EXPIRED in `data.code`, or 429.
+ */
+export const verifyEmailCode = async (code: string): Promise<User> => {
+  let response;
+  try {
+    response = await apiClient.post(`${globals.authUrl}verify-email-code`, { code }, {
+      withCredentials: true,
+      ...legacyAuthHeader(),
+    });
+  } catch (error) {
+    const answer = (error as { response?: { status?: number; data?: { code?: unknown } } })?.response;
+    if (answer?.status === 429) throw new EmailCodeError('rate');
+    if (answer?.data?.code === 'EMAIL_CODE_INVALID') throw new EmailCodeError('invalid');
+    if (answer?.data?.code === 'EMAIL_CODE_EXPIRED') throw new EmailCodeError('expired');
+    throw new EmailCodeError('other');
+  }
+  if (!response.data?.success) throw new EmailCodeError('other');
+  return response.data.data;
+};
+
 /**
  * Delete the caller's account (LT-031). Password accounts prove intent with
  * their password; social accounts (no password exists) type the account email.
