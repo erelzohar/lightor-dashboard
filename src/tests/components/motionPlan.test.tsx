@@ -41,7 +41,8 @@ const settled = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 
 describe('the paid designs (LT-570)', () => {
   it('give way to one default per section, which is never paid itself', () => {
-    expect(FREE_DEFAULTS).toEqual({ hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side' });
+    // LT-744: the curtain footer gives way to the columns one.
+    expect(FREE_DEFAULTS).toEqual({ hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns' });
     for (const [section, paid] of Object.entries(PAID_LAYOUTS)) {
       expect(paid.length).toBeGreaterThan(0);
       expect(isPaidDesign(section, FREE_DEFAULTS[section])).toBe(false);
@@ -54,6 +55,11 @@ describe('the paid designs (LT-570)', () => {
 
   it("crowns LT-744's dealt highlights", () => {
     expect(isPaidDesign('features', 'deal')).toBe(true);
+  });
+
+  it("crowns LT-744's curtain footer, not the other footers", () => {
+    expect(isPaidDesign('footer', 'curtain')).toBe(true);
+    for (const free of ['columns', 'minimal', 'line', 'ticker']) expect(isPaidDesign('footer', free)).toBe(false);
   });
 
   it("crowns LT-605's live-colours hero and the floating stage, not the wall, its ledge or the 3D button", () => {

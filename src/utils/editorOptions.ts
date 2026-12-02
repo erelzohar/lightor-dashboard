@@ -167,9 +167,11 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   contact: ['bubbles'],
   // LT-605: the product page whose product floats by itself.
   productPage: ['stage'],
+  // LT-744: the footer the page slides up off, its glow and strip moving by themselves.
+  footer: ['curtain'],
 };
 export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal'];
-export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side' };
+export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
 
@@ -283,9 +285,10 @@ export const LAYOUTS: Named = {
   // LT-667: the words centred over three of the site's pictures fanned like cards.
   fan: { he: 'מניפת תמונות', en: 'Fanned pictures' },
   // LT-744: a charm on a cord swings across the opening and turns it to its inverse colours;
-  // the highlights dealt like cards as the page scrolls.
+  // the highlights dealt like cards as the page scrolls; the footer the page slides up off.
   pendulum: { he: 'מטוטלת', en: 'Pendulum' },
   deal: { he: 'קלפים נחלקים', en: 'Dealt cards' },
+  curtain: { he: 'מסך עולה', en: 'Curtain' },
   quiet: { he: 'שקט', en: 'Quiet' },
   ticket: { he: 'כרטיס', en: 'Ticket' },
   display: { he: 'ענק', en: 'Display' },
@@ -319,7 +322,7 @@ const QUOTE_LAYOUTS = ['cards', 'quote', 'bubbles', 'marquee', 'spotlight', 'edi
 const FAQ_STYLES = ['cards', 'lines', 'numbered', 'pills', 'split'];
 const SCHEDULE_STYLES = ['card', 'flat', 'inset', 'split'];
 const CONTACT_LAYOUTS = ['split', 'stacked', 'poster', 'editorial', 'statement', 'band', 'cards', 'bubbles'];
-const FOOTER_LAYOUTS = ['columns', 'minimal', 'line', 'ticker'];
+const FOOTER_LAYOUTS = ['columns', 'minimal', 'line', 'ticker', 'curtain'];
 
 /** By block type on a composed page, by section key on a legacy one (the keys overlap where the section is the same). */
 export const SECTIONS: Record<string, SectionDef> = {

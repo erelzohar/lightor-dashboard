@@ -84,6 +84,7 @@ const configOf = (lang, d) => {
     case 'postPage':
       return site(lang, { blog: true, post: true, design: { postLayout: d.value }, blocks: [block(lang, 'hero', 'image-right'), block(lang, 'blog', 'latest'), block(lang, 'footer', 'columns')] });
     default:
+      if (CURTAINS.includes(d.key)) return site(lang, { navbar: false, blocks: [block(lang, 'contact', 'split'), block(lang, d.group, d.value)] });
       return site(lang, { navbar: false, blog: d.group === 'blog', blocks: [block(lang, d.group, d.value)] });
   }
 };
@@ -149,6 +150,14 @@ const SCROLL_HEROES = ['parallax', 'expand'];
 // LT-744: a section that moves by the scroll (the dealt highlights): its still picture is its cards dealt,
 // its loop the dealing, filmed by scrolling through the section.
 const SCROLL_SECTIONS = ['features-deal'];
+// LT-744: the footer the page slides up off: filmed under a section, the page scrolling off it; its still
+// picture is the footer uncovered at the page's end.
+const CURTAINS = ['footer-curtain'];
+const curtainOf = (h) => h.frame.evaluate(() => {
+  const foot = document.querySelector('[data-testid="footer-curtain"] footer');
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return { h: foot ? foot.offsetHeight : 0, max, bg: foot ? getComputedStyle(foot).backgroundColor : 'rgb(0, 0, 0)', on: !!document.querySelector('[data-curtain]') };
+});
 const sectionRange = (h) => h.frame.evaluate(() => {
   const el = document.querySelector('main').firstElementChild;
   return Math.max(0, Math.round(el.getBoundingClientRect().height - window.innerHeight));
@@ -193,6 +202,20 @@ const frames = async (h, d, dir, clip) => {
       await snap();
     }
     return { mode: 'scroll', range, shots, fixedMs: 85 };
+  }
+  if (CURTAINS.includes(d.key)) {
+    // The page slides up off the footer, a breath on it uncovered, then the page comes back over it.
+    const c = await curtainOf(h);
+    const from = Math.max(0, c.max - c.h);
+    const steps = 18;
+    const up = [...Array(steps + 1).keys()].map((i) => from + ease(i / steps) * (c.max - from));
+    const seqY = [...up, c.max, c.max, c.max, c.max, ...[...up].reverse(), from, from];
+    for (const y of seqY) {
+      await h.frame.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), Math.round(y));
+      await h.page.waitForTimeout(110);
+      await snap();
+    }
+    return { mode: 'scroll', range: c.max - from, shots, fixedMs: 95 };
   }
   if (SCROLL_SECTIONS.includes(d.key)) {
     // Down through the section as the cards are dealt, a breath on the dealt grid, then back up.
@@ -247,6 +270,14 @@ const shootOne = async (h, lang, d, out) => {
     : { x: 0, y: 0, width: W, height: H };
   // LT-744: the pinned screen whole (its cards stand in its middle).
   if (SCROLL_SECTIONS.includes(d.key)) meta.clip = { x: 0, y: 0, width: W, height: SECTION_H };
+  // LT-744: the footer at the foot of the screen, uncovered at the page's end.
+  if (CURTAINS.includes(d.key)) {
+    const c = await curtainOf(h);
+    await h.frame.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), c.max);
+    await h.page.waitForTimeout(900);
+    Object.assign(meta, { height: c.h, bg: c.bg, curtain: c.on });
+    meta.clip = { x: 0, y: SECTION_H - c.h, width: W, height: c.h };
+  }
   await h.page.screenshot({ path: path.join(out, `${d.key}.png`), clip: meta.clip });
   if (d.moving) meta.anim = await frames(h, d, path.join(out, d.key), meta.clip);
   meta.errors = h.errors.slice(0, 3);
