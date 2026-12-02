@@ -147,7 +147,8 @@ describe("the editor's new product looks (LT-588)", () => {
   it('the home drops card and the highlights with pictures, the latter a paid design', () => {
     expect(sectionDef('products')?.variants).toContain('drops');
     expect(sectionDef('features')?.variants).toContain('stack');
-    expect(PAID_LAYOUTS.features).toEqual(['stack']);
+    // LT-744: and the highlights dealt like cards as the page scrolls.
+    expect(PAID_LAYOUTS.features).toEqual(['stack', 'deal']);
     expect(isPaidDesign('features', 'stack')).toBe(true);
     expect(FREE_DEFAULTS.features).toBe('tiles');
   });

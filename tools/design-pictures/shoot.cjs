@@ -146,6 +146,13 @@ const cardCrop = async (h, value) => {
 const EXTRA_WAIT = { 'contact-bubbles': 9000 };
 
 const SCROLL_HEROES = ['parallax', 'expand'];
+// LT-744: a section that moves by the scroll (the dealt highlights): its still picture is its cards dealt,
+// its loop the dealing, filmed by scrolling through the section.
+const SCROLL_SECTIONS = ['features-deal'];
+const sectionRange = (h) => h.frame.evaluate(() => {
+  const el = document.querySelector('main').firstElementChild;
+  return Math.max(0, Math.round(el.getBoundingClientRect().height - window.innerHeight));
+});
 
 const swatch = (n) => async (h) => {
   const all = await h.frame.$$('.lt-stage-swatch');
@@ -187,6 +194,19 @@ const frames = async (h, d, dir, clip) => {
     }
     return { mode: 'scroll', range, shots, fixedMs: 85 };
   }
+  if (SCROLL_SECTIONS.includes(d.key)) {
+    // Down through the section as the cards are dealt, a breath on the dealt grid, then back up.
+    const range = await sectionRange(h);
+    const steps = 22;
+    const down = [...Array(steps + 1).keys()].map((i) => (i / steps) * range);
+    const seqY = [...down, range, range, range, ...[...down].reverse().filter((_, i) => i % 2 === 0), 0, 0];
+    for (const y of seqY) {
+      await h.frame.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), Math.round(y));
+      await h.page.waitForTimeout(160);
+      await snap();
+    }
+    return { mode: 'scroll', range, shots, fixedMs: 110 };
+  }
   // LT-605: a design that answers a tap shows it in its loop (the stage takes on a colour, then another).
   const acts = ACTS[d.key] ? [...ACTS[d.key]] : [];
   // A field that drifts slowly is filmed as a time-lapse: as many frames over a longer time, played at the usual pace.
@@ -214,11 +234,19 @@ const shootOne = async (h, lang, d, out) => {
   if (EXTRA_WAIT[d.key]) await h.page.waitForTimeout(EXTRA_WAIT[d.key]);
   const meta = { key: d.key, lang, kind: d.kind, moving: d.moving, at: at(d) };
   if (tall(d)) Object.assign(meta, await measure(h));
+  // LT-744: the dealt highlights' picture is their cards dealt (the section's end), seen in its pinned screen.
+  if (SCROLL_SECTIONS.includes(d.key)) {
+    await h.frame.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), await sectionRange(h));
+    await h.page.waitForTimeout(1600);
+    meta.height = Math.min(meta.height || SECTION_H, SECTION_H);
+  }
   if (d.kind === 'card') meta.crop = await cardCrop(h, d.value);
   // What the picture is made of: the page's first screen, the section (up to SECTION_MAX), or the cards.
   meta.clip = d.kind === 'card' && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
     : tall(d) ? { x: 0, y: 0, width: W, height: Math.max(1, Math.min(meta.height || H, SECTION_MAX)) }
     : { x: 0, y: 0, width: W, height: H };
+  // LT-744: the pinned screen whole (its cards stand in its middle).
+  if (SCROLL_SECTIONS.includes(d.key)) meta.clip = { x: 0, y: 0, width: W, height: SECTION_H };
   await h.page.screenshot({ path: path.join(out, `${d.key}.png`), clip: meta.clip });
   if (d.moving) meta.anim = await frames(h, d, path.join(out, d.key), meta.clip);
   meta.errors = h.errors.slice(0, 3);

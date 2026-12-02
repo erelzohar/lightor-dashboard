@@ -161,8 +161,8 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   gallery: ['clothesline', 'cascade', 'curve'],
   portfolio: ['clothesline', 'cascade', 'curve'],
   products: ['belt', 'hanger', 'coverflow', 'orbit'],
-  // LT-588: the highlights that switch their pictures by themselves.
-  features: ['stack'],
+  // LT-588: the highlights that switch their pictures by themselves. LT-744: the ones dealt as the page scrolls.
+  features: ['stack', 'deal'],
   // LT-591: the contact section with floating bubbles.
   contact: ['bubbles'],
   // LT-605: the product page whose product floats by itself.
@@ -282,8 +282,10 @@ export const LAYOUTS: Named = {
   mesh: { he: 'צבעים חיים', en: 'Living colours' },
   // LT-667: the words centred over three of the site's pictures fanned like cards.
   fan: { he: 'מניפת תמונות', en: 'Fanned pictures' },
-  // LT-744: a charm on a cord swings across the opening and turns it to its inverse colours.
+  // LT-744: a charm on a cord swings across the opening and turns it to its inverse colours;
+  // the highlights dealt like cards as the page scrolls.
   pendulum: { he: 'מטוטלת', en: 'Pendulum' },
+  deal: { he: 'קלפים נחלקים', en: 'Dealt cards' },
   quiet: { he: 'שקט', en: 'Quiet' },
   ticket: { he: 'כרטיס', en: 'Ticket' },
   display: { he: 'ענק', en: 'Display' },
@@ -333,7 +335,7 @@ export const SECTIONS: Record<string, SectionDef> = {
     designToken: 'aboutLayout', visibleKey: 'about',
   },
   intro: { label: { he: 'אודות', en: 'About' }, variants: ['plain', 'manifesto', 'columns'] },
-  features: { label: { he: 'יתרונות', en: 'Highlights' }, variants: ['tiles', 'bento', 'band', 'wall', 'timeline', 'sticky', 'orbs', 'stack'] },
+  features: { label: { he: 'יתרונות', en: 'Highlights' }, variants: ['tiles', 'bento', 'band', 'wall', 'timeline', 'sticky', 'orbs', 'stack', 'deal'] },
   visit: { label: { he: 'פרטי ביקור', en: 'Visit' } },
   portfolio: { label: { he: 'גלריה', en: 'Gallery' }, variants: GALLERY_LAYOUTS, designToken: 'portfolioLayout', visibleKey: 'portfolio' },
   gallery: { label: { he: 'גלריה', en: 'Gallery' }, variants: GALLERY_LAYOUTS },
