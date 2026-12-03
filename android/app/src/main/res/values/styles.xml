@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
@@ -16,7 +16,22 @@
     </style>
 
 
+    <!-- LT-752: the system launch screen, the same in light and dark mode:
+         flat lavender with Lighty standing still in the middle (the first
+         frame of the web loading screen's run, which takes over from it).
+         Theme.SplashScreen (androidx core-splashscreen) gives Android 12+ the
+         system splash and older versions the same picture as the window
+         background. No icon background, no branding image. The icon canvas
+         is the system's 288dp; Lighty's 220 box is drawn at 206dp inside the
+         192dp circle, so the web screen draws him at 206px on Android.
+         @capacitor/splash-screen keeps this on screen until the page hides it
+         (index.html), at most 3 s. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/lt_launch_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_lighty</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <!-- Dark status and navigation icons on the lavender, in dark mode too. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>

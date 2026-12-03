@@ -73,6 +73,18 @@ const config: CapacitorConfig = {
     Keyboard: {
       autoBackdropColor: 'dom',
     },
+    // LT-752: the system launch screen (a still Lighty on lavender) stays up
+    // until index.html's loading screen has drawn its first frame and hides
+    // it (SplashScreen.hide, 150 ms fade), so no white web view shows in
+    // between. The auto-hide at 5 s is only the net (with launchAutoHide off
+    // the plugin has no time limit at all); it is long so that a slow first
+    // start still shows Lighty, not the white web view.
+    SplashScreen: {
+      launchShowDuration: 5000,
+      launchAutoHide: true,
+      launchFadeOutDuration: 150,
+      showSpinner: false,
+    },
     FirebaseMessaging: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },

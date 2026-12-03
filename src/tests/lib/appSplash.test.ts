@@ -3,6 +3,7 @@ import {
   hideAppSplash,
   hideAppSplashNow,
   holdAppSplash,
+  HOLD_CLASS,
   resetAppSplashForTests,
   SPLASH_FADE_MS,
   SPLASH_HOLD_CAP_MS,
@@ -35,9 +36,27 @@ describe('the apps loading screen (LT-750)', () => {
     resetAppSplashForTests();
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    document.documentElement.classList.remove('lt-app-splash');
+    document.documentElement.classList.remove('lt-app-splash', HOLD_CLASS);
     delete (window as unknown as SplashWindow).__ltSplashAt;
     document.body.innerHTML = '';
+  });
+
+  it('waits while the system launch screen hands over (LT-752), then stays one stride from there', () => {
+    setUp({ app: true, shownFor: 5_000 });
+    document.documentElement.classList.add(HOLD_CLASS);
+    hideAppSplash();
+    vi.advanceTimersByTime(FRAMES + 1_000);
+    expect(fading()).toBe(false);
+    hideAppSplashNow();
+    vi.advanceTimersByTime(200);
+    expect(fading()).toBe(false);
+    // index.html drops the class and restarts the clock when he starts running.
+    document.documentElement.classList.remove(HOLD_CLASS);
+    (window as unknown as SplashWindow).__ltSplashAt = performance.now();
+    vi.advanceTimersByTime(100);
+    expect(fading()).toBe(false);
+    vi.advanceTimersByTime(SPLASH_MIN_MS);
+    expect(fading()).toBe(true);
   });
 
   it('with nothing holding it, goes after two frames, but not before one stride, then is removed', () => {

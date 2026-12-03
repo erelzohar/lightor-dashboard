@@ -1,0 +1,8 @@
+{
+  "images" : [
+    { "filename" : "lighty-still@1x.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "lighty-still@2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "lighty-still@3x.png", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

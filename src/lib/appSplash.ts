@@ -75,9 +75,22 @@ const fadeOut = (): void => {
   else window.setTimeout(() => el.remove(), SPLASH_FADE_MS + 50);
 };
 
+/** LT-752: index.html sets it on <html> until the system launch screen has faded out. */
+export const HOLD_CLASS = 'lt-hold';
+const HOLD_POLL_MS = 100;
+let holdTimer: number | undefined;
+
 /** Goes now, or when it has been up one stride. */
 const go = (): void => {
   if (!shownSplash()) return;
+  // LT-752: while the system launch screen is still handing over to this one
+  // (at most ~4.5 s, index.html), wait: the stride then counts from when he
+  // starts running (index.html restarts __ltSplashAt then).
+  if (document.documentElement.classList.contains(HOLD_CLASS)) {
+    window.clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(go, HOLD_POLL_MS);
+    return;
+  }
   fading = true;
   clearTimers();
   const shownAt = (window as unknown as { __ltSplashAt?: number }).__ltSplashAt;
@@ -151,6 +164,8 @@ export const holdAppSplash = (): (() => void) => {
 /** Tests only: back to a fresh start. */
 export const resetAppSplashForTests = (): void => {
   clearTimers();
+  window.clearTimeout(holdTimer);
+  holdTimer = undefined;
   holds = 0;
   everHeld = false;
   requested = false;

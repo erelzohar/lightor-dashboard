@@ -48,10 +48,87 @@
           app = app || !!(c && c.isNativePlatform && c.isNativePlatform());
         } catch (e) {}
         if (!app) return;
-        document.documentElement.classList.add('lt-app-splash');
+        var root = document.documentElement;
+        root.classList.add('lt-app-splash');
         // From the first frame drawn (the minimum time counts from there).
         window.__ltSplashAt = performance.now();
         if (window.requestAnimationFrame) requestAnimationFrame(function () { window.__ltSplashAt = performance.now(); });
+        // LT-752: the system launch screen (a still Lighty on the same lavender)
+        // stays up until this screen has drawn, then fades out over it. Android
+        // draws the launch icon at 206 instead of 220, so Lighty is drawn at
+        // that size there. Until the launch screen is gone he stands still on
+        // frame 0 (the same picture), then starts running. A shell without
+        // @capacitor/splash-screen (or a failing call) just runs as before.
+        try {
+          var cap = window.Capacitor;
+          var android = !!(cap && cap.getPlatform && cap.getPlatform() === 'android');
+          if (android) root.classList.add('lt-android');
+          var native = cap && cap.Plugins && cap.Plugins.SplashScreen;
+          if (native && typeof native.hide === 'function') {
+            root.classList.add('lt-hold');
+            var handed = false;
+            var handOver = function () {
+              if (handed) return;
+              handed = true;
+              try {
+                var p = native.hide({ fadeOutDuration: 150 });
+                if (p && p.catch) p.catch(function () {});
+              } catch (e) {}
+              // He starts running once the launch screen has faded out (150 ms).
+              // Android draws the page's first frame only after hide(), so it
+              // waits longer there.
+              setTimeout(function () {
+                root.classList.remove('lt-hold');
+                window.__ltSplashAt = performance.now();
+              }, android ? 450 : 180);
+            };
+            // Hand over once the sprite is decoded (Android draws nothing of the
+            // page while the launch screen is up, so a picture still to be
+            // decoded would leave a lavender frame without him) and the DOM is
+            // ready (Android lays the web view out edge to edge only then, so
+            // he would otherwise first show lower, under a status bar band).
+            var waiting = 2;
+            var ready = function () {
+              if (--waiting) return;
+              var frame = function () { setTimeout(handOver, android ? 100 : 32); };
+              if (window.requestAnimationFrame) requestAnimationFrame(frame); else frame();
+            };
+            var sprite = new Image();
+            sprite.onload = function () {
+              if (sprite.decode) sprite.decode().then(ready, ready); else ready();
+            };
+            sprite.onerror = ready;
+            sprite.src = '/lighty-run.webp';
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+            else ready();
+            setTimeout(handOver, 4000);
+          }
+          // Android: dark status bar icons on the lavender in dark mode too,
+          // as on the launch screen, until this screen fades; then the app's
+          // usual style (the system's) again.
+          var bars = android && cap.Plugins && cap.Plugins.SystemBars;
+          if (bars && typeof bars.setStyle === 'function') {
+            var style = function (s) {
+              try {
+                var q = bars.setStyle({ style: s });
+                if (q && q.catch) q.catch(function () {});
+              } catch (e) {}
+            };
+            style('LIGHT');
+            var watch = function () {
+              var el = document.getElementById('lt-app-splash');
+              if (!el || !window.MutationObserver) return style('DEFAULT');
+              var mo = new MutationObserver(function () {
+                if (!el.classList.contains('lt-splash-out')) return;
+                mo.disconnect();
+                style('DEFAULT');
+              });
+              mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+            else watch();
+          }
+        } catch (e) {}
         setTimeout(function () {
           var el = document.getElementById('lt-app-splash');
           if (!el || el.classList.contains('lt-splash-out')) return;
@@ -69,10 +146,16 @@
         background: #f1eefb;
       }
       #lt-app-splash.lt-splash-out { opacity: 0; pointer-events: none; }
-      #lt-app-splash i { position: absolute; left: 50%; top: 45%; width: 220px; height: 220px; margin: -110px 0 0 -110px; }
+      /* LT-752: dead centre, where the system launch screens draw the still. */
+      #lt-app-splash i { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px; }
+      .lt-android #lt-app-splash i { transform: scale(0.93636); } /* 206 / 220: Android's launch icon size */
+      /* Handing over from the launch screen: frame 0, no glow or shadow yet (the still has neither). */
+      .lt-app-splash.lt-hold #lt-app-splash b { animation-play-state: paused; }
+      .lt-hold #lt-app-splash i::before, .lt-hold #lt-app-splash i::after { opacity: 0; animation: none; }
       #lt-app-splash i::before {
         content: ''; position: absolute; inset: -60px;
         background: radial-gradient(closest-side, rgba(124, 58, 237, .1), rgba(124, 58, 237, 0));
+        transition: opacity .4s ease;
       }
       #lt-app-splash i::after {
         /* His ground shadow: smaller and lighter as he rises, frame by frame with the run. */
