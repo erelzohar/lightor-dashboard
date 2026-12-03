@@ -4,7 +4,7 @@ import { Loader, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { isNativeApp } from '../../lib/platform';
 import { hasSessionHint } from '../../services/sessionHint';
-import { hideAppSplash } from '../../lib/appSplash';
+import { hideAppSplashNow } from '../../lib/appSplash';
 import {
   AWAY_LOCK_MS,
   LOCK_CHANGED,
@@ -142,7 +142,7 @@ const AppLockGate: React.FC = () => {
   }, [showLock]);
   // LT-750: the lock screen is a real screen; the loading screen gives way to it.
   useEffect(() => {
-    if (showLock) hideAppSplash();
+    if (showLock) hideAppSplashNow();
   }, [showLock]);
 
   if (showLock) {

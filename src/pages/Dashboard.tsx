@@ -36,6 +36,7 @@ import { fetchProductViews, listProducts, type Product, type ProductViews } from
 import { isLeadsSite, isProductsSite } from '../utils/siteMode';
 import { isSiteLive } from '../utils/siteLive';
 import { useBusinessFormats } from '../hooks/useBusinessFormats';
+import PageLoader from '../components/ui/PageLoader';
 
 const Dashboard: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -243,12 +244,10 @@ const Dashboard: React.FC = () => {
   };
 
   // First load only (LT-204): a refetch keeps the page, and any roster open
-  // on it, mounted.
+  // on it, mounted. LT-750: in the apps Lighty's loading screen stays over it.
   if (isLoading && !leadsSite && appointments.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
+      <PageLoader />
     );
   }
 

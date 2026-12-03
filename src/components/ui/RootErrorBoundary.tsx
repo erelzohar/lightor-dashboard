@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { reportClientError } from '../../services/errorReporting';
 import { noteRenderCrash } from '../../lib/liveUpdate';
-import { hideAppSplash } from '../../lib/appSplash';
+import { hideAppSplashNow } from '../../lib/appSplash';
 
 /**
  * The outermost error boundary (LT-170), mounted above the Redux provider
@@ -53,7 +53,7 @@ export default class RootErrorBoundary extends Component<Props, State> {
     // LT-608: a bundle that crashes is not confirmed; the app falls back to the one before.
     noteRenderCrash();
     // LT-750: the error screen must not stay behind the apps' loading screen.
-    hideAppSplash();
+    hideAppSplashNow();
     void reportClientError({
       error: error.message ? `${error.name}: ${error.message}` : error.name,
       stack: error.stack,
