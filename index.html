@@ -32,8 +32,75 @@
     <!-- Apple Touch Icons -->
     <!-- LT-396: iOS draws no transparency (a web clip fills it black): the logo on lavender. -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <!-- LT-750: the apps' loading screen - Lighty running on light lavender from
+         the very first paint, over the white web view, until the first real screen is
+         drawn (src/lib/appSplash.ts hides it). Only inside the iOS/Android
+         apps: the check below adds the class, and without it the splash is
+         display:none and its pictures are never fetched (the dashboard on the
+         web is unchanged). The safety timer lives here, not in the bundle, so
+         a bundle that fails to load cannot keep anyone behind it. -->
+    <script>
+      (function () {
+        var app = location.hostname === 'app.lightor.app';
+        try {
+          var c = window.Capacitor;
+          app = app || !!(c && c.isNativePlatform && c.isNativePlatform());
+        } catch (e) {}
+        if (!app) return;
+        document.documentElement.classList.add('lt-app-splash');
+        // From the first frame drawn (the minimum time counts from there).
+        window.__ltSplashAt = performance.now();
+        if (window.requestAnimationFrame) requestAnimationFrame(function () { window.__ltSplashAt = performance.now(); });
+        setTimeout(function () {
+          var el = document.getElementById('lt-app-splash');
+          if (!el || el.classList.contains('lt-splash-out')) return;
+          el.classList.add('lt-splash-out');
+          var rm = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+          if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) rm();
+          else setTimeout(rm, 300);
+        }, 8000);
+      })();
+    </script>
+    <style>
+      #lt-app-splash { display: none; }
+      .lt-app-splash #lt-app-splash {
+        display: block; position: fixed; inset: 0; z-index: 2147483000; transition: opacity .25s ease;
+        background: #f1eefb;
+      }
+      #lt-app-splash.lt-splash-out { opacity: 0; pointer-events: none; }
+      #lt-app-splash i { position: absolute; left: 50%; top: 45%; width: 220px; height: 220px; margin: -110px 0 0 -110px; }
+      #lt-app-splash i::before {
+        content: ''; position: absolute; inset: -60px;
+        background: radial-gradient(closest-side, rgba(124, 58, 237, .1), rgba(124, 58, 237, 0));
+      }
+      #lt-app-splash i::after {
+        /* His ground shadow: smaller and lighter as he rises, frame by frame with the run. */
+        content: ''; position: absolute; left: 35px; right: 35px; top: 186px; height: 26px;
+        background: radial-gradient(closest-side, rgba(60, 40, 120, .22), rgba(60, 40, 120, 0));
+        animation: lt-shadow .6333s step-end infinite;
+      }
+      .lt-app-splash #lt-app-splash b {
+        position: absolute; inset: 0; z-index: 1;
+        background: url(/lighty-run.webp) 0 0 / 1100px 880px no-repeat;
+        animation: lt-run .6333s step-end infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #lt-app-splash i::after { animation: none; }
+        .lt-app-splash #lt-app-splash b { animation: none; background: url(/lighty-run-still.webp) 0 0 / 220px 220px no-repeat; }
+      }
+      /* 19 frames on a 5 x 4 grid of 220px cells, one stop each (frame k at k/19). */
+      @keyframes lt-run {
+        0%{background-position:0 0}5.263%{background-position:-220px 0}10.526%{background-position:-440px 0}15.789%{background-position:-660px 0}21.053%{background-position:-880px 0}26.316%{background-position:0 -220px}31.579%{background-position:-220px -220px}36.842%{background-position:-440px -220px}42.105%{background-position:-660px -220px}47.368%{background-position:-880px -220px}52.632%{background-position:0 -440px}57.895%{background-position:-220px -440px}63.158%{background-position:-440px -440px}68.421%{background-position:-660px -440px}73.684%{background-position:-880px -440px}78.947%{background-position:0 -660px}84.211%{background-position:-220px -660px}89.474%{background-position:-440px -660px}94.737%{background-position:-660px -660px}
+      }
+      /* The same 19 frames: his height per frame (two strides a loop) sets the shadow's size, down to 0.82. */
+      @keyframes lt-shadow {
+        0%{transform:scale(0.954);opacity:0.91}5.263%{transform:scale(0.915);opacity:0.83}10.526%{transform:scale(0.863);opacity:0.73}15.789%{transform:scale(0.834);opacity:0.68}21.053%{transform:scale(0.839);opacity:0.69}26.316%{transform:scale(0.885);opacity:0.78}31.579%{transform:scale(0.934);opacity:0.87}36.842%{transform:scale(0.968);opacity:0.94}42.105%{transform:scale(1.000);opacity:1.00}47.368%{transform:scale(0.993);opacity:0.99}52.632%{transform:scale(0.966);opacity:0.93}57.895%{transform:scale(0.903);opacity:0.81}63.158%{transform:scale(0.856);opacity:0.72}68.421%{transform:scale(0.820);opacity:0.65}73.684%{transform:scale(0.831);opacity:0.67}78.947%{transform:scale(0.867);opacity:0.74}84.211%{transform:scale(0.911);opacity:0.83}89.474%{transform:scale(0.937);opacity:0.88}94.737%{transform:scale(0.956);opacity:0.91}
+      }
+    </style>
   </head>
   <body>
+    <div id="lt-app-splash" aria-hidden="true"><i><b></b></i></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
