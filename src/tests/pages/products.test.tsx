@@ -486,7 +486,7 @@ describe('products past the plan (LT-546)', () => {
     expect(within(cards[0]).getByTestId('badge-shown')).toBeTruthy();
     expect(within(cards[1]).getByTestId('badge-hidden')).toBeTruthy();
     // "10 of 1 products" read wrong: the count alone.
-    expect(screen.getByTestId('products-count').textContent).toContain('products.countOnly:{"used":10}');
+    expect(screen.getByTestId('products-count').textContent).toContain('products.countOnly:{"count":10}');
     expect((screen.getByText('products.add').closest('button') as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByText('products.addMany').closest('button') as HTMLButtonElement).disabled).toBe(true);
   });

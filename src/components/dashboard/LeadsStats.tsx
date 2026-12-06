@@ -62,9 +62,11 @@ export const formatResponseTime = (ms: number | null, t: TFunction, language: st
     // The locale's decimal mark ("2,5 h" in French), in Western digits like the other cards.
     const numbers = language.split('-')[0] === 'ar' ? 'ar-u-nu-latn' : language;
     const value = new Intl.NumberFormat(numbers, { maximumFractionDigits: 1 }).format(hours);
-    return t(hours === 1 ? 'dashboard.leadsStats.hour' : 'dashboard.leadsStats.hours', { value });
+    // LT-749: count picks the plural form ("1 hour", "2.5 hours"); value is the number as shown.
+    return t('dashboard.leadsStats.hours', { count: hours, value });
   }
-  return t('dashboard.leadsStats.days', { value: Math.round(ms / DAY) });
+  const days = Math.round(ms / DAY);
+  return t('dashboard.leadsStats.days', { count: days, value: days });
 };
 
 /**

@@ -832,7 +832,7 @@ const Products: React.FC = () => {
           <p className="text-sm text-gray-500 dark:text-gray-400">{t('products.description')}</p>
           {limits && (
             <p className="mt-2 text-sm text-gray-600 dark:text-slate-300" data-testid="products-count">
-              {used > limits.maxProducts ? t('products.countOnly', { used }) : t('products.count', { used, max: limits.maxProducts })}
+              {used > limits.maxProducts ? t('products.countOnly', { count: used }) : t('products.count', { used, max: limits.maxProducts })}
               {!limits.productPages && <span className="ms-1">{t('products.onePageNote')}</span>}
             </p>
           )}

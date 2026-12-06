@@ -133,7 +133,7 @@ describe('Leads home - the four numbers', () => {
     expect(waiting.querySelector('svg')).toBeNull();
 
     const response = screen.getByTestId('leads-stat-response');
-    expect(within(response).getByText('dashboard.leadsStats.hours(2.5)')).toBeInTheDocument();
+    expect(within(response).getByText('dashboard.leadsStats.hours(2.5,2.5)')).toBeInTheDocument();
     expect(within(response).getByText('dashboard.leadsStats.last30')).toBeInTheDocument();
 
     const handled = screen.getByTestId('leads-stat-handled');

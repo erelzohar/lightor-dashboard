@@ -6,7 +6,8 @@ import { countSystemMessageAudience, fetchSystemMessages, fetchUsers, sendSystem
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, o?: Record<string, unknown>) =>
-      o && 'n' in o ? `${key}:${o.n}` : o && 'names' in o ? `${key}:${o.names}` : key,
+      // LT-749: the counts are plurals now ({ count }).
+      o && 'count' in o ? `${key}:${o.count}` : o && 'names' in o ? `${key}:${o.names}` : key,
     i18n: { language: 'en' },
   }),
 }));

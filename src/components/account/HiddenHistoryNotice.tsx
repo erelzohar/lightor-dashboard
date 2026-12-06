@@ -25,7 +25,7 @@ const HiddenHistoryNotice: React.FC<{ kind: 'bookings' | 'leads' }> = ({ kind })
   return (
     <p className="flex flex-wrap items-center gap-2 rounded-2xl border border-primary/20 bg-primary/5 p-3 text-sm text-gray-600 dark:text-gray-300" data-testid="hidden-history">
       <History className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
-      {t(`billing.hiddenHistory.${kind}`, { n: count })}
+      {t(`billing.hiddenHistory.${kind}`, { count })}
       {canOfferPurchases() && (
         <Link to="/account" className="font-medium text-primary underline">
           {t('billing.hiddenHistory.upgrade')}

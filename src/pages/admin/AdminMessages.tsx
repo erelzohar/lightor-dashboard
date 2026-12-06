@@ -109,7 +109,7 @@ const AdminMessages: React.FC = () => {
     setSending(true);
     try {
       const message = await sendSystemMessage({ title: title.trim(), body: body.trim(), push, audience: apiAudience });
-      toast.success(t('admin.messages.sent', { n: message.recipients }));
+      toast.success(t('admin.messages.sent', { count: message.recipients }));
       setTitle('');
       setBody('');
       setPush(false);
@@ -154,7 +154,7 @@ const AdminMessages: React.FC = () => {
         </div>
         <AudiencePicker value={who} onChange={setWho} />
         <p className="text-sm font-medium text-gray-900 dark:text-dark-text" data-testid="audience-count" aria-live="polite">
-          {reach === null ? t('admin.messages.audience.counting') : t('admin.messages.audience.count', { n: reach })}
+          {reach === null ? t('admin.messages.audience.counting') : t('admin.messages.audience.count', { count: reach })}
         </p>
         <div>
           <ToggleSwitch checked={push} onChange={setPush} label={t('admin.messages.pushLabel')} />
@@ -186,8 +186,8 @@ const AdminMessages: React.FC = () => {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   {new Date(message.createdAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' })}
                   {' · '}
-                  {t('admin.messages.recipients', { n: message.recipients })}
-                  {message.push && ` · ${t('admin.messages.pushed', { n: message.pushed })}`}
+                  {t('admin.messages.recipients', { count: message.recipients })}
+                  {message.push && ` · ${t('admin.messages.pushed', { count: message.pushed })}`}
                 </p>
               </li>
             ))}
@@ -200,7 +200,7 @@ const AdminMessages: React.FC = () => {
         title={t('admin.messages.confirmTitle')}
         message={
           <>
-            <span className="block">{t('admin.messages.confirm', { n: reach ?? 0 })}</span>
+            <span className="block">{t('admin.messages.confirm', { count: reach ?? 0 })}</span>
             <span className="block mt-1 break-words">{summary({ ...apiAudience, accounts: who.mode === 'accounts' ? who.accounts : undefined, exclude: who.exclude })}</span>
           </>
         }

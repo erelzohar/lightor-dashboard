@@ -16,7 +16,9 @@ import { assistantService, type LightyAction } from '../../services/assistantApi
 const { lang } = vi.hoisted(() => ({ lang: { current: 'he' } }));
 const lookup = (dict: unknown, key: string): unknown => key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), dict);
 const t = (key: string, vars: Record<string, unknown> = {}) => {
-  const found = lookup(he, key);
+  // LT-749: a count picks the plural form, as i18next does (Hebrew rules).
+  const plural = typeof vars.count === 'number' ? `${key}_${new Intl.PluralRules('he').select(vars.count)}` : null;
+  const found = (plural && lookup(he, plural)) ?? lookup(he, key);
   if (typeof found !== 'string') return `MISSING:${key}`;
   return found.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(vars[name] ?? ''));
 };
@@ -140,8 +142,10 @@ describe("Lighty's action card (LT-561)", () => {
   it('has every card text in every language', () => {
     const keys = (o: unknown, path = ''): string[] =>
       o && typeof o === 'object' ? Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => keys(v, path ? `${path}.${k}` : k)) : [path];
-    const hebrew = keys(he.lighty.action).sort();
-    for (const dict of [en, ar, es, fr]) expect(keys(dict.lighty.action).sort()).toEqual(hebrew);
+    // A plural family counts as one text: each language has its own forms (LT-749).
+    const texts = (o: unknown) => [...new Set(keys(o).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, '')))].sort();
+    const hebrew = texts(he.lighty.action);
+    for (const dict of [en, ar, es, fr]) expect(texts(dict.lighty.action)).toEqual(hebrew);
     for (const dict of [he, en, ar, es, fr]) {
       expect(typeof dict.lighty.suggest.blockDay).toBe('string');
       expect(JSON.stringify(dict.lighty)).not.toContain('—');
