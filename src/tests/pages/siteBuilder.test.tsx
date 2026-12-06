@@ -6,6 +6,7 @@ import { fetchWebConfig } from '../../store/slices/webConfigSlice';
 import globals from '../../services/globals';
 import { getStartDraft, holdStartDraft, resetStartDraftMemoryForTests } from '../../services/startDraft';
 import { resetFrameHapticForTests } from '../../lib/frameHaptic';
+import { resetSystemBarsForTests } from '../../lib/systemBars';
 
 /**
  * LT-388 — a business with no site yet builds it with the signup wizard,
@@ -62,6 +63,23 @@ describe('SiteBuilder', () => {
 
   // LT-713: the page, the frame and the loading cover are the wizard's own
   // black, so no other colour shows before the wizard paints.
+  // LT-752: no status bar while building, inside the apps; back for the editor after it.
+  it('hides the status bar while open and shows it again when it leaves', () => {
+    const bars = { setStyle: vi.fn().mockResolvedValue(undefined), hide: vi.fn().mockResolvedValue(undefined), show: vi.fn().mockResolvedValue(undefined) };
+    (window as unknown as { Capacitor?: unknown }).Capacitor = { isPluginAvailable: () => true, Plugins: { SystemBars: bars } };
+    try {
+      const view = render(<SiteBuilder />);
+      expect(bars.hide).toHaveBeenCalledWith({ bar: 'StatusBar' });
+      expect(bars.show).not.toHaveBeenCalled();
+      view.unmount();
+      expect(bars.show).toHaveBeenCalledWith({ bar: 'StatusBar' });
+    } finally {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      document.documentElement.classList.remove('lt-bars-native');
+      resetSystemBarsForTests();
+    }
+  });
+
   it("paints the page, the frame and the loading cover in the wizard's black", () => {
     render(<SiteBuilder />);
     for (const el of [screen.getByTestId('site-builder'), frame(), screen.getByRole('status')]) {

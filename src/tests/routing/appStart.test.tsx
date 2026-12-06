@@ -63,7 +63,7 @@ import globals from '../../services/globals';
 import {
   dropStartDraft, getStartDraft, holdStartDraft, resetStartDraftMemoryForTests, START_DRAFT_TTL_MS, startDraftLanguage,
 } from '../../services/startDraft';
-import { canSetSystemBars, drawsUnderStatusBar, resetSystemBarsForTests, setSystemBars } from '../../lib/systemBars';
+import { canSetSystemBars, drawsUnderStatusBar, hideStatusBar, resetSystemBarsForTests, setSystemBars } from '../../lib/systemBars';
 import { resetFrameHapticForTests } from '../../lib/frameHaptic';
 import Start from '../../pages/Start';
 import Join from '../../pages/Join';
@@ -209,6 +209,135 @@ describe('the status bar icons (lib/systemBars)', () => {
     } finally {
       splash.remove();
     }
+  });
+});
+
+describe('the status bar hidden on the building screens (LT-752)', () => {
+  const plugin = () => {
+    const bars = {
+      setStyle: vi.fn().mockResolvedValue(undefined),
+      hide: vi.fn().mockResolvedValue(undefined),
+      show: vi.fn().mockResolvedValue(undefined),
+    };
+    (window as unknown as { Capacitor: unknown }).Capacitor = { isPluginAvailable: () => true, Plugins: { SystemBars: bars } };
+    return bars;
+  };
+  const setVisibility = (value: 'visible' | 'hidden') => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  afterEach(() => {
+    delete (document as unknown as { visibilityState?: unknown }).visibilityState;
+  });
+
+  it('does nothing on the web (no plugin)', () => {
+    const release = hideStatusBar();
+    expect(() => release()).not.toThrow();
+  });
+
+  it('hides only the status bar and shows it again on release, once', () => {
+    const bars = plugin();
+    const release = hideStatusBar();
+    expect(bars.hide.mock.calls).toEqual([[{ bar: 'StatusBar' }]]);
+    expect(bars.show).not.toHaveBeenCalled();
+    release();
+    release();
+    expect(bars.show.mock.calls).toEqual([[{ bar: 'StatusBar' }]]);
+  });
+
+  it('counts holds: shown again only when the last one goes', () => {
+    const bars = plugin();
+    const first = hideStatusBar();
+    const second = hideStatusBar();
+    expect(bars.hide).toHaveBeenCalledTimes(1);
+    first();
+    expect(bars.show).not.toHaveBeenCalled();
+    second();
+    expect(bars.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides again when the app comes back to the front, and not after release', () => {
+    const bars = plugin();
+    const release = hideStatusBar();
+    setVisibility('hidden');
+    expect(bars.hide).toHaveBeenCalledTimes(1);
+    setVisibility('visible');
+    expect(bars.hide).toHaveBeenCalledTimes(2);
+    release();
+    setVisibility('visible');
+    expect(bars.hide).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for the loading screen to start fading', async () => {
+    const bars = plugin();
+    document.documentElement.classList.add('lt-app-splash');
+    const splash = document.createElement('div');
+    splash.id = 'lt-app-splash';
+    document.body.appendChild(splash);
+    try {
+      hideStatusBar();
+      setSystemBars('light-content');
+      expect(bars.hide).not.toHaveBeenCalled();
+      splash.classList.add('lt-splash-out');
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(bars.hide.mock.calls).toEqual([[{ bar: 'StatusBar' }]]);
+      expect(bars.setStyle.mock.calls).toEqual([[{ style: 'DARK' }]]);
+    } finally {
+      splash.remove();
+    }
+  });
+
+  it('released before the loading screen goes: the bar is never hidden', async () => {
+    const bars = plugin();
+    document.documentElement.classList.add('lt-app-splash');
+    const splash = document.createElement('div');
+    splash.id = 'lt-app-splash';
+    document.body.appendChild(splash);
+    try {
+      hideStatusBar()();
+      splash.remove();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(bars.hide).not.toHaveBeenCalled();
+    } finally {
+      splash.remove();
+    }
+  });
+
+  it('on Android with a WebView older than 140 leaves the bar alone', () => {
+    const bars = plugin();
+    const ua = vi.spyOn(navigator, 'userAgent', 'get');
+    try {
+      ua.mockReturnValue('Mozilla/5.0 (Linux; Android 16; wv) AppleWebKit/537.36 Chrome/133.0.6943.137 Mobile Safari/537.36');
+      hideStatusBar()();
+      expect(bars.hide).not.toHaveBeenCalled();
+      expect(bars.show).not.toHaveBeenCalled();
+    } finally {
+      ua.mockRestore();
+    }
+  });
+
+  it('/start hides it while open and shows it again on the way to /join', async () => {
+    const bars = plugin();
+    at('/start');
+    expect(bars.hide).toHaveBeenCalledWith({ bar: 'StatusBar' });
+    expect(bars.show).not.toHaveBeenCalled();
+    const frame = screen.getByTitle('start.frameTitle') as HTMLIFrameElement;
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'LT_START_SIGNUP' }, origin: globals.registerOrigin, source: frame.contentWindow }));
+    });
+    expect(screen.getByTestId('join-page')).toBeInTheDocument();
+    expect(bars.show).toHaveBeenCalledWith({ bar: 'StatusBar' });
+    expect(bars.hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('/join and /welcome never hide it', () => {
+    const bars = plugin();
+    const view = at('/join');
+    view.unmount();
+    at('/welcome');
+    expect(bars.hide).not.toHaveBeenCalled();
   });
 });
 

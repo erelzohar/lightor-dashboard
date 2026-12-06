@@ -11,7 +11,7 @@ import LightyIcon from '../components/lighty/LightyIcon';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { dropStartDraft, getStartDraft, startDraftLanguage } from '../services/startDraft';
-import { setSystemBars } from '../lib/systemBars';
+import { setSystemBars, useHiddenStatusBar } from '../lib/systemBars';
 import TopBand from '../components/app/TopBand';
 
 /**
@@ -57,6 +57,8 @@ const SiteBuilder: React.FC = () => {
     setSystemBars('light-content');
     return () => setSystemBars('dark-content');
   }, []);
+  // LT-752: no status bar while building (the apps only); the editor after it has it again.
+  useHiddenStatusBar();
 
   // The listener reads these as they are now, without being added again.
   const owner = () => ({
