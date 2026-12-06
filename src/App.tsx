@@ -45,6 +45,10 @@ import VerifyEmail from './pages/VerifyEmail';
 import Handoff from './pages/Handoff';
 import Signup from './pages/Signup';
 import Welcome from './pages/Welcome';
+import Start from './pages/Start';
+import Join from './pages/Join';
+import StartDraftHandoff from './components/app/StartDraftHandoff';
+import SystemBarsByRoute from './components/app/SystemBarsByRoute';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AppUrlOpenListener from './components/routing/AppUrlOpenListener';
@@ -87,6 +91,10 @@ function App() {
             <AppLockOffer />
             {/* LT-750: the apps' loading screen goes once the session check has answered. */}
             <AppSplashDone />
+            {/* LT-754: a site built before the account goes to it, or is refused once. */}
+            <StartDraftHandoff />
+            {/* LT-754: the status bar's icon colour per page, where the app can set it. */}
+            <SystemBarsByRoute />
             {/* LT-677: the countries a phone may be from, beyond Israel. */}
             <PhonesAbroad />
             <AnimatePresence mode="wait">
@@ -97,6 +105,9 @@ function App() {
                   <Route path="/signup" element={<Signup />} />
                   {/* LT-753: the app's first screen for a device never signed in. */}
                   <Route path="/welcome" element={<Welcome />} />
+                  {/* LT-754: a site before an account, in the apps: the wizard, then the account. */}
+                  <Route path="/start" element={<Start />} />
+                  <Route path="/join" element={<Join />} />
                   {/* LT-315: signed-out pages — the emailed link lands on the second. */}
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password/:token" element={<ResetPassword />} />

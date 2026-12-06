@@ -4,12 +4,11 @@ import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { welcomeApplies } from '../lib/welcome';
 import { useTranslation } from 'react-i18next';
-import { useGoogleLogin } from '@react-oauth/google';
 import FacebookLoginPkg from '@greatsumini/react-facebook-login';
 import { SignInCard } from '../components/ui/sign-in-card-2';
 import { isNativeApp } from '../lib/platform';
-import { appleSignInAvailable, isAppleCancel, signInWithApple } from '../lib/appleSignIn';
-import { FACEBOOK_APP_ID, facebookSignInAvailable, isFacebookCancel, nativeFacebookSignIn } from '../lib/facebookSignIn';
+import { FACEBOOK_APP_ID, facebookSignInAvailable } from '../lib/facebookSignIn';
+import { useSocialSignIn } from '../hooks/useSocialSignIn';
 import OfflineScreen from '../components/auth/OfflineScreen';
 import { lightorPageUrl } from '../i18n/language';
 
@@ -19,90 +18,14 @@ const NATIVE_GOOGLE_ENABLED = true;
 const FacebookLogin =
   (FacebookLoginPkg as { default?: typeof FacebookLoginPkg }).default ?? FacebookLoginPkg;
 import { motion } from 'framer-motion';
-import { weeklyLimitMessage } from '../utils/accountPace';
 
 const Login: React.FC = () => {
-  const { auth, login, loginWithGoogle, loginWithGoogleIdToken, loginWithApple, loginWithFacebook, loading } = useAuth();
+  const { auth, login, loginWithFacebook, loading } = useAuth();
   const { t, i18n } = useTranslation();
-  const [nativeError, setNativeError] = React.useState<string | null>(null);
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: (codeResponse) => loginWithGoogle(codeResponse.access_token),
-    onError: (error) => console.log('Login Failed:', error),
-  });
-
-  // Native app (LT-128 §3): Google refuses its OAuth pages inside embedded
-  // WebViews, so the popup above cannot work there. The Firebase plugin runs
-  // the system sign-in sheet and yields an ID token. Loaded on demand so the
-  // web bundle never carries firebase/auth. Without a Firebase config file
-  // (not in the repo yet) the plugin throws — that is the ordinary login
-  // error, not a crash.
-  /** The `aud` claim of an ID token — the OAuth client id it was issued for. */
-  const audienceOf = (jwt: string): string => {
-    try {
-      const payload = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return String(JSON.parse(atob(payload)).aud ?? '');
-    } catch {
-      return '';
-    }
-  };
-
-  const nativeGoogleLogin = async () => {
-    setNativeError(null);
-    let idToken = '';
-    try {
-      const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
-      const result = await FirebaseAuthentication.signInWithGoogle();
-      idToken = result.credential?.idToken ?? '';
-      if (!idToken) throw new Error('No ID token');
-      await loginWithGoogleIdToken(idToken);
-    } catch (err) {
-      // Surface the real cause: the API's message, or the plugin's. A user
-      // backing out of Google's sheet is not an error at all.
-      const e = err as { response?: { data?: { error?: string } }; message?: string; code?: string };
-      let message = e.response?.data?.error || e.message || 'Google login failed';
-      if (/cancel/i.test(message) || e.code === '-5') return;
-      // The server rejects a token whose client id is missing from its
-      // GOOGLE_MOBILE_CLIENT_IDS, which looks identical to a bad token from
-      // the outside. Naming the id turns it into a one-line fix.
-      const aud = audienceOf(idToken);
-      if (aud && /invalid google token/i.test(message)) message += ` - client id ${aud}`;
-      setNativeError(weeklyLimitMessage(err, t, i18n?.language ?? 'he') ?? message);
-    }
-  };
-  const onGoogleLogin = isNativeApp() ? nativeGoogleLogin : () => googleLogin();
-
-  // LT-383: Sign in with Apple — Apple's sheet in the app, Apple's popup on
-  // the web (once its Services ID exists). Backing out is not an error.
-  const appleLogin = async () => {
-    setNativeError(null);
-    try {
-      await loginWithApple(await signInWithApple());
-    } catch (err) {
-      if (isAppleCancel(err)) return;
-      // The API's own words when it answered; Apple's sheet speaks in system
-      // codes ("AuthorizationError error 1000"), so those get our sentence.
-      const e = err as { response?: { data?: { error?: string; code?: string } } };
-      setNativeError(weeklyLimitMessage(err, t, i18n?.language ?? 'he') ?? (e.response?.data?.code === 'APPLE_NO_EMAIL'
-        ? t('login.appleNoEmail')
-        : e.response?.data?.error || t('login.appleFailed')));
-    }
-  };
-
-  // LT-552: Facebook's own sheet in the app (the browser popup is refused
-  // inside web views), the JS SDK's popup on the web. Backing out is not an
-  // error; the API's refusals land in auth.error through loginWithFacebook.
-  const nativeFacebookLogin = async () => {
-    setNativeError(null);
-    let credential;
-    try {
-      credential = await nativeFacebookSignIn();
-    } catch (err) {
-      if (!isFacebookCancel(err)) setNativeError(t('login.facebookFailed'));
-      return;
-    }
-    await loginWithFacebook(credential);
-  };
+  // LT-754: the social sign-ins live in useSocialSignIn, shared with the app's signup choice.
+  const social = useSocialSignIn();
+  const nativeError = social.error;
+  const setNativeError = social.setError;
 
   if (auth.isLoading) return null;
   if (auth.isAuthenticated) return <Navigate to="/" />;
@@ -214,9 +137,9 @@ const Login: React.FC = () => {
                   setNativeError(null);
                   return login(email, password, staySignedIn);
                 }}
-                onGoogleLogin={() => void onGoogleLogin()}
+                onGoogleLogin={social.onGoogle}
                 onFacebookLogin={onFacebookLogin}
-                onAppleLogin={appleSignInAvailable() ? () => void appleLogin() : undefined}
+                onAppleLogin={social.onApple}
                 isLoading={loading}
                 // nativeError first: on the native path both are set for the
                 // same failure and this one carries the extra context (the
@@ -261,7 +184,7 @@ const Login: React.FC = () => {
   // script on every visit to the sign-in page for nothing would be the worst
   // of both. The app never mounts it (its sheet is native).
   if (!facebookSignInAvailable()) return page();
-  if (isNativeApp()) return page(() => void nativeFacebookLogin());
+  if (isNativeApp()) return page(social.onFacebook);
 
   return (
     <FacebookLogin

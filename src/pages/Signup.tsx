@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import globals from '../services/globals';
 import { welcomeApplies } from '../lib/welcome';
+import { getStartDraft } from '../services/startDraft';
+import TopBand from '../components/app/TopBand';
 
 /**
  * LT-486 — a new account made inside the app. The page frames the signup form
@@ -69,20 +71,24 @@ const Signup: React.FC = () => {
   }, []);
 
   const BackArrow = i18n.dir?.() === 'rtl' ? ArrowRight : ArrowLeft;
+  const back = getStartDraft() ? '/join' : welcomeApplies() ? '/welcome' : '/login';
 
   return (
     // Edge to edge in the app (contentInset never): the page keeps clear of
     // the notch and the home indicator itself (LT-210).
     <div
       className="fixed inset-0 flex flex-col bg-black"
-      style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       data-testid="signup-page"
     >
+      {/* LT-754: the band behind the status bar, black where the icons are light. */}
+      <TopBand />
       <div className="flex items-center px-4 py-2 shrink-0">
         {/* LT-753: back to the welcome screen where it is the app's first screen. */}
-        <Link to={welcomeApplies() ? '/welcome' : '/login'} className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white">
+        {/* LT-754: back to the signup choice while a site built at /start waits. */}
+        <Link to={back} className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white">
           <BackArrow size={16} aria-hidden="true" />
-          {welcomeApplies() ? t('welcome.back') : t('signup.back')}
+          {back === '/login' ? t('signup.back') : t('welcome.back')}
         </Link>
       </div>
       <div className="relative flex-1 min-h-0">

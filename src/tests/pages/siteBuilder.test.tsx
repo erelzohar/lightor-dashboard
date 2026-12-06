@@ -4,6 +4,7 @@ import SiteBuilder from '../../pages/SiteBuilder';
 import { builderPass } from '../../services/authApi';
 import { fetchWebConfig } from '../../store/slices/webConfigSlice';
 import globals from '../../services/globals';
+import { getStartDraft, holdStartDraft, resetStartDraftMemoryForTests } from '../../services/startDraft';
 
 /**
  * LT-388 — a business with no site yet builds it with the signup wizard,
@@ -20,6 +21,10 @@ vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: auth.user }, refreshUser: auth.refreshUser }),
 }));
 vi.mock('../../services/authApi', () => ({ builderPass: vi.fn() }));
+const navigateMock = vi.hoisted(() => vi.fn());
+vi.mock('react-router-dom', () => ({ useNavigate: () => navigateMock }));
+const toastMock = vi.hoisted(() => vi.fn());
+vi.mock('react-hot-toast', () => ({ default: toastMock }));
 vi.mock('../../store/slices/webConfigSlice', () => ({
   fetchWebConfig: vi.fn((id: string) => ({ type: 'webConfig/fetch', id })),
 }));
@@ -38,6 +43,10 @@ describe('SiteBuilder', () => {
     auth.refreshUser.mockReset();
     dispatchMock.mockReset();
     vi.mocked(fetchWebConfig).mockClear();
+    navigateMock.mockReset();
+    toastMock.mockReset();
+    localStorage.clear();
+    resetStartDraftMemoryForTests();
   });
 
   it("frames the signup wizard in the owner's language, with a spinner until it loads", () => {
@@ -140,5 +149,61 @@ describe('SiteBuilder', () => {
       if (had) Object.defineProperty(window, 'visualViewport', had);
       else delete (window as { visualViewport?: unknown }).visualViewport;
     }
+  });
+
+  // LT-754: a site built at /start before the account: the frame gets the pass,
+  // then the draft, byte for byte; DONE drops it; KEPT_EXISTING drops it, says so
+  // and goes home. With no draft, nothing new is sent.
+  describe('a site built before the account (LT-754)', () => {
+    const draft = { v: 1, config: { businessName: 'Studio Ora', blocks: [{ kind: 'hero', title: 'שלום' }] }, screen: 'result', aiImagesJobId: 'job-9', language: 'en' };
+
+    it('opens the frame in the draft\'s language, sends the pass and then the draft untouched', async () => {
+      holdStartDraft(draft);
+      vi.mocked(builderPass).mockResolvedValue('pass-r');
+      render(<SiteBuilder />);
+      expect(frame().src).toBe(`${globals.registerOrigin}/?embed=app&lang=en`);
+      const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+      await fromFrame({ type: 'LT_BUILDER_NEED_PASS' });
+      await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+      expect(post.mock.calls[0][0]).toMatchObject({ type: 'LT_BUILDER_PASS', token: 'pass-r' });
+      expect(post.mock.calls[1]).toEqual([{ type: 'LT_BUILDER_RESTORE', draft }, globals.registerOrigin]);
+      expect(JSON.stringify((post.mock.calls[1][0] as { draft: unknown }).draft)).toBe(JSON.stringify(draft));
+      // A second pass (a retry in the frame) does not send it again.
+      await fromFrame({ type: 'LT_BUILDER_NEED_PASS' });
+      await waitFor(() => expect(post).toHaveBeenCalledTimes(3));
+      expect(post.mock.calls[2][0]).toMatchObject({ type: 'LT_BUILDER_PASS' });
+    });
+
+    it('drops the draft once the site is saved, then reloads the account', async () => {
+      holdStartDraft(draft);
+      auth.refreshUser.mockResolvedValue({ webConfig_id: 'wc9' });
+      render(<SiteBuilder />);
+      await fromFrame({ type: 'LT_BUILDER_DONE', webConfigId: 'wc9' });
+      expect(getStartDraft()).toBeNull();
+      expect(auth.refreshUser).toHaveBeenCalled();
+      expect(toastMock).not.toHaveBeenCalled();
+    });
+
+    it('an account that has a site keeps it: the draft goes, the owner is told, home', async () => {
+      holdStartDraft(draft);
+      auth.refreshUser.mockResolvedValue({ webConfig_id: 'old' });
+      render(<SiteBuilder />);
+      await fromFrame({ type: 'LT_BUILDER_KEPT_EXISTING' });
+      expect(getStartDraft()).toBeNull();
+      expect(toastMock).toHaveBeenCalledWith('start.kept_existing', expect.anything());
+      expect(auth.refreshUser).toHaveBeenCalled();
+      await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/', { replace: true }));
+    });
+
+    it('with no draft: the pass alone, in the owner\'s language, as before', async () => {
+      vi.mocked(builderPass).mockResolvedValue('pass-n');
+      render(<SiteBuilder />);
+      expect(frame().src).toBe(`${globals.registerOrigin}/?embed=app&lang=he`);
+      const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+      await fromFrame({ type: 'LT_BUILDER_NEED_PASS' });
+      await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(post).toHaveBeenCalledTimes(1);
+    });
   });
 });

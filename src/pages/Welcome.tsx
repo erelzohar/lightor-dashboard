@@ -7,7 +7,8 @@ import { welcomeApplies } from '../lib/welcome';
 /**
  * LT-753: the app's first screen for a visitor never signed in on this device
  * (lib/welcome.ts decides): Lighty waving, one line about what Lightor does,
- * and the two ways on - a new account (/signup) or signing in (/login).
+ * and the two ways on - building a site first (/start, LT-754; it was the
+ * signup until then) or signing in (/login).
  * The loading screen's lavender, so Lighty's run fades into the same colour.
  * Anywhere else (the web, a device that had a session) it is the sign-in page.
  */
@@ -50,7 +51,7 @@ const Welcome: React.FC = () => {
 
       <div className="mx-auto mt-8 flex w-full max-w-sm shrink-0 flex-col gap-3">
         <Link
-          to="/signup"
+          to="/start"
           className="flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-primary-dark px-5 py-3 text-center text-lg font-semibold text-white shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-dark/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f1eefb]"
           data-testid="welcome-new"
         >

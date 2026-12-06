@@ -100,7 +100,8 @@ describe('the welcome screen', () => {
     expect(screen.getByText('welcome.body')).toBeInTheDocument();
     const links = screen.getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual(['welcome.new_account', 'welcome.have_account']);
-    expect(screen.getByTestId('welcome-new')).toHaveAttribute('href', '/signup');
+    // LT-754: a site first (the wizard at /start), then the account.
+    expect(screen.getByTestId('welcome-new')).toHaveAttribute('href', '/start');
     expect(screen.getByTestId('welcome-login')).toHaveAttribute('href', '/login');
     // Lighty is decoration.
     expect(document.querySelector('img[src="/lighty-wave.webp"]')).toHaveAttribute('alt', '');
@@ -113,8 +114,7 @@ describe('the welcome screen', () => {
   });
 
   it('from the signup: back to the welcome screen while it applies, to the sign-in page otherwise', () => {
-    start('/welcome');
-    fireEvent.click(screen.getByTestId('welcome-new'));
+    start('/signup');
     const back = screen.getByRole('link', { name: 'welcome.back' });
     expect(back).toHaveAttribute('href', '/welcome');
     fireEvent.click(back);

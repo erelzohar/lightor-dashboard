@@ -2746,6 +2746,18 @@
     "have_account": "Ya tengo una cuenta",
     "back": "Volver"
   },
+  "start": {
+    "frameTitle": "Crea tu sitio web con Lighty",
+    "kept_existing": "Esta cuenta ya tiene un sitio web, y se queda como está"
+  },
+  "join": {
+    "title_draft": "Tu sitio web está listo",
+    "body_draft": "Solo falta guardarlo en una cuenta",
+    "title": "Abre una cuenta",
+    "body": "Luego crea tu sitio web con Lighty",
+    "continue_with": "Continuar con {{provider}}",
+    "email": "Registrarse con correo electrónico"
+  },
   "siteBuilder": {
     "frameTitle": "Crea tu sitio con Lighty",
     "loading": "Cargando Lighty..."

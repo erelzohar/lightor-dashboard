@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
 import { nativePlatform } from '../../lib/platform';
 import type { User } from '../../types';
+import { dropStartDraft, holdStartDraft } from '../../services/startDraft';
 
 /**
  * LT-502: an account with no site goes straight to the builder, with no card
@@ -77,6 +78,18 @@ describe('Layout, an account with no site', () => {
     expect(screen.getByTestId('page').textContent).toBe('/design');
     expect(screen.queryByTestId('welcome-card')).toBeNull();
     expect(screen.queryByTestId('navbar')).toBeNull();
+  });
+
+  // LT-754: while a site built at /start goes into the builder, the builder's
+  // own cover shows, with no bar over it; with no such site the bar is there.
+  it('hides the building bar while a site built before the account is restored', () => {
+    holdStartDraft({ v: 1, config: {}, language: 'he' });
+    const view = open('/design');
+    expect(screen.queryByTestId('building-bar')).toBeNull();
+    view.unmount();
+    dropStartDraft();
+    open('/design');
+    expect(screen.getByTestId('building-bar')).toBeTruthy();
   });
 
   it('turns any other page back to the builder', () => {

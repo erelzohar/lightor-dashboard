@@ -7,6 +7,11 @@ import { builderPass } from '../services/authApi';
 import globals from '../services/globals';
 import { useVirtualKeyboard } from '../hooks/useVirtualKeyboard';
 import LightyIcon from '../components/lighty/LightyIcon';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { dropStartDraft, getStartDraft, startDraftLanguage } from '../services/startDraft';
+import { setSystemBars } from '../lib/systemBars';
+import TopBand from '../components/app/TopBand';
 
 /**
  * LT-388 — a business with no site yet builds it here with the signup wizard
@@ -38,9 +43,19 @@ const SiteBuilder: React.FC = () => {
   const noTabBar = auth.user?.boardingStatus === 'new';
   const [loaded, setLoaded] = useState(false);
   // Fixed once: a new address would reload the frame and lose the site built so far.
+  // LT-754: a site built at /start before the account opens in its own language.
   const [src] = useState(
-    () => `${globals.registerOrigin}/?embed=app&lang=${encodeURIComponent((i18n.language || 'he').slice(0, 2))}`,
+    () => `${globals.registerOrigin}/?embed=app&lang=${encodeURIComponent((startDraftLanguage() || i18n.language || 'he').slice(0, 2))}`,
   );
+  const navigate = useNavigate();
+  // The held draft goes to the frame once, right after its first pass.
+  const restoreSent = useRef(false);
+
+  // A dark page: light status bar icons where the app can set them; the editor after it is light.
+  useEffect(() => {
+    setSystemBars('light-content');
+    return () => setSystemBars('dark-content');
+  }, []);
 
   // The listener reads these as they are now, without being added again.
   const owner = () => ({
@@ -49,6 +64,7 @@ const SiteBuilder: React.FC = () => {
     // First name only: the wizard greets with it.
     name: auth.user?.name?.trim().split(/\s+/)[0],
     refreshUser,
+    keptText: t('start.kept_existing'),
   });
   const live = useRef(owner());
   useEffect(() => {
@@ -64,13 +80,35 @@ const SiteBuilder: React.FC = () => {
       if (data?.type === 'LT_BUILDER_NEED_PASS') {
         const { phone, email, name } = live.current;
         builderPass()
-          .then((token) => frame.postMessage({ type: 'LT_BUILDER_PASS', token, phone, email, name }, globals.registerOrigin))
+          .then((token) => {
+            frame.postMessage({ type: 'LT_BUILDER_PASS', token, phone, email, name }, globals.registerOrigin);
+            // LT-754: then the site built before the account, untouched; the
+            // frame shows it under its own "saving" cover and saves it.
+            const draft = getStartDraft();
+            if (draft && !restoreSent.current) {
+              restoreSent.current = true;
+              frame.postMessage({ type: 'LT_BUILDER_RESTORE', draft }, globals.registerOrigin);
+            }
+          })
           // No pass: the wizard's own request fails, and it says so.
           .catch(() => undefined);
         return;
       }
 
+      if (data?.type === 'LT_BUILDER_KEPT_EXISTING') {
+        // LT-754: the account had a site after all; it stays, the draft goes.
+        dropStartDraft();
+        toast(live.current.keptText, { id: 'start-kept-existing' });
+        // Home once the account names its site: before that, the builder is
+        // still where an account with no site is sent.
+        void live.current.refreshUser().finally(() => navigate('/', { replace: true }));
+        return;
+      }
+
       if (data?.type === 'LT_BUILDER_DONE') {
+        // LT-754: a held draft is saved now (dropped before the account
+        // reloads, so the account's new site is not taken for an older one).
+        dropStartDraft();
         const siteId = typeof data.webConfigId === 'string' ? data.webConfigId : '';
         // The account now names its site, and the editor opens on it. Should
         // the account not load, the site itself still does.
@@ -81,7 +119,7 @@ const SiteBuilder: React.FC = () => {
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [dispatch]);
+  }, [dispatch, navigate]);
 
   return (
     // Edge to edge like the editor it hands over to; on a phone it stops above
@@ -90,6 +128,8 @@ const SiteBuilder: React.FC = () => {
       className={`relative flex flex-col h-[calc(100%+2rem)] md:h-[calc(100%+3rem)] -m-4 md:-m-6 overflow-hidden bg-black ${keyboardOpen ? 'pb-0' : noTabBar ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'} md:pb-0`}
       data-testid="site-builder"
     >
+      {/* LT-754: the band behind the status bar, black where the icons are light. */}
+      <TopBand fixed light="var(--color-light-bg)" />
       <iframe
         ref={frameRef}
         src={src}

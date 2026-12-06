@@ -2842,6 +2842,18 @@
     "have_account": "لديّ حساب بالفعل",
     "back": "رجوع"
   },
+  "start": {
+    "frameTitle": "بناء موقعكم مع Lighty",
+    "kept_existing": "لدى هذا الحساب موقع بالفعل، وسيبقى كما هو"
+  },
+  "join": {
+    "title_draft": "موقعكم جاهز",
+    "body_draft": "لم يبقَ سوى حفظه في حساب",
+    "title": "افتحوا حسابًا",
+    "body": "ثم ابنوا موقعكم مع Lighty",
+    "continue_with": "المتابعة عبر {{provider}}",
+    "email": "التسجيل بالبريد الإلكتروني"
+  },
   "siteBuilder": {
     "frameTitle": "أنشئ موقعك مع Lighty",
     "loading": "جارٍ تحميل Lighty..."

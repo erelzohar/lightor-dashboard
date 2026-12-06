@@ -11,6 +11,7 @@ import { fetchWebConfig } from '../../store/slices/webConfigSlice';
 import OnboardingWelcome from '../onboarding/OnboardingWelcome';
 import { FreeMonthsOfferProvider } from '../onboarding/FreeMonthsOffer';
 import BuildingBar from '../onboarding/BuildingBar';
+import { useStartDraftHeld } from '../../services/startDraft';
 import { FloatingAiAssistant } from '../ui/glowing-ai-chat-assistant';
 import PageTour from '../tour/PageTour';
 import AccountBanners from './AccountBanners';
@@ -111,6 +112,8 @@ const Layout: React.FC = () => {
   // page is the account's, where it can be deleted (BuildingBar). Hidden from
   // the first frame, before the check for a site has answered.
   const hideNav = boardingStatus === 'new' && (!webConfigChecked || isRestricted);
+  // LT-754: a site built at /start is on its way into the builder.
+  const restoringDraft = useStartDraftHeld();
   const offBuilder = isRestricted && pathname !== '/design' && pathname !== '/account';
 
   // The card waits for accounts that arrive with a site, not for one just built here.
@@ -208,7 +211,8 @@ const Layout: React.FC = () => {
       <PageTour enabled={!!auth.user && !isRestricted && !(boardingStatus === 'new' && !welcomeDismissed)} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {isRestricted && <BuildingBar />}
+        {/* LT-754: not while the builder saves a site built before the account (its own cover shows). */}
+        {isRestricted && !(pathname === '/design' && restoringDraft) && <BuildingBar />}
         <motion.main
           // data-scroll-root: PullToRefresh listens on this scroller. The
           // phone bottom padding clears the fixed BottomTabBar (h≈3.5rem) plus

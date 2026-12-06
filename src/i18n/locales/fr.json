@@ -2746,6 +2746,18 @@
     "have_account": "J'ai déjà un compte",
     "back": "Retour"
   },
+  "start": {
+    "frameTitle": "Créer votre site avec Lighty",
+    "kept_existing": "Ce compte a déjà un site, et il reste tel quel"
+  },
+  "join": {
+    "title_draft": "Votre site est prêt",
+    "body_draft": "Il ne reste qu'à l'enregistrer dans un compte",
+    "title": "Ouvrez un compte",
+    "body": "Puis créez votre site avec Lighty",
+    "continue_with": "Continuer avec {{provider}}",
+    "email": "S'inscrire avec un e-mail"
+  },
   "siteBuilder": {
     "frameTitle": "Créez votre site avec Lighty",
     "loading": "Chargement de Lighty..."

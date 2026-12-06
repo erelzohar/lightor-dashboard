@@ -2778,6 +2778,18 @@
     "have_account": "כבר יש לי חשבון",
     "back": "חזרה"
   },
+  "start": {
+    "frameTitle": "בניית האתר עם Lighty",
+    "kept_existing": "בחשבון הזה כבר יש אתר, והוא נשאר כמו שהוא"
+  },
+  "join": {
+    "title_draft": "האתר שלכם מוכן",
+    "body_draft": "נשאר רק לשמור אותו בחשבון",
+    "title": "פותחים חשבון",
+    "body": "ואז בונים את האתר עם לייטי",
+    "continue_with": "המשיכו עם {{provider}}",
+    "email": "הרשמה עם אימייל"
+  },
   "siteBuilder": {
     "frameTitle": "בניית האתר עם Lighty",
     "loading": "טוענים את Lighty..."

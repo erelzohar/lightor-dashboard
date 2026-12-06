@@ -2714,6 +2714,18 @@
     "have_account": "I already have an account",
     "back": "Back"
   },
+  "start": {
+    "frameTitle": "Build your website with Lighty",
+    "kept_existing": "This account already has a website, and it stays as it is"
+  },
+  "join": {
+    "title_draft": "Your website is ready",
+    "body_draft": "All that is left is to save it to an account",
+    "title": "Open an account",
+    "body": "Then build your website with Lighty",
+    "continue_with": "Continue with {{provider}}",
+    "email": "Sign up with email"
+  },
   "siteBuilder": {
     "frameTitle": "Build your site with Lighty",
     "loading": "Loading Lighty..."

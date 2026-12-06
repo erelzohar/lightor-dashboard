@@ -445,3 +445,21 @@ html[dir="rtl"] body {
     mask-position: 0 0;
   }
 }
+
+/* LT-754: the band behind the status bar on the dark pages that frame the
+   register (/start, the builder, /signup). Without the native StatusBar plugin
+   the icons follow the phone's mode: dark icons in light mode need a light
+   band, light icons in dark mode a dark one. With the plugin
+   (html.lt-bars-native) the app asks for light icons there, and the band is
+   always the page's own dark colour. */
+.lt-top-band {
+  background: var(--lt-band-light, #ffffff);
+}
+@media (prefers-color-scheme: dark) {
+  .lt-top-band {
+    background: var(--lt-band-dark, #000000);
+  }
+}
+html.lt-bars-native .lt-top-band {
+  background: var(--lt-band-dark, #000000);
+}
