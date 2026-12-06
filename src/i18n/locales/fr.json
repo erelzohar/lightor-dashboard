@@ -544,7 +544,7 @@
   "login": {
     "title": "Connexion",
     "welcome": "Bienvenue",
-    "subtitle": "Connectez-vous pour gérer votre entreprise",
+    "subtitle": "Connectez-vous pour gérer votre site",
     "invalidCredentials": "Identifiants invalides",
     "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes.",
     "networkError": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",

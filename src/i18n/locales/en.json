@@ -542,7 +542,7 @@
   "login": {
     "title": "Login",
     "welcome": "Welcome",
-    "subtitle": "Sign in to manage your business",
+    "subtitle": "Sign in to manage your site",
     "invalidCredentials": "Invalid credentials",
     "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
     "networkError": "Can't reach the server. Check your connection and try again.",
