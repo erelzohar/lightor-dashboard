@@ -103,30 +103,17 @@
             else ready();
             setTimeout(handOver, 4000);
           }
-          // Android: dark status bar icons on the lavender in dark mode too,
-          // as on the launch screen, until this screen fades; then the app's
-          // usual style (the system's) again.
-          var bars = android && cap.Plugins && cap.Plugins.SystemBars;
+          // Dark status bar icons on the lavender, in dark mode too, as on the
+          // launch screen. After the loading screen the page decides
+          // (src/lib/systemBars.ts waits for it to fade).
+          // Android with a WebView older than 140 keeps a window band behind
+          // the status bar (no edge to edge): icons follow the phone's mode there.
+          var chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
+          var oldWebView = android && chrome && +chrome[1] < 140;
+          var bars = cap && cap.Plugins && (cap.Plugins.SystemBars || cap.Plugins.StatusBar);
           if (bars && typeof bars.setStyle === 'function') {
-            var style = function (s) {
-              try {
-                var q = bars.setStyle({ style: s });
-                if (q && q.catch) q.catch(function () {});
-              } catch (e) {}
-            };
-            style('LIGHT');
-            var watch = function () {
-              var el = document.getElementById('lt-app-splash');
-              if (!el || !window.MutationObserver) return style('DEFAULT');
-              var mo = new MutationObserver(function () {
-                if (!el.classList.contains('lt-splash-out')) return;
-                mo.disconnect();
-                style('DEFAULT');
-              });
-              mo.observe(el, { attributes: true, attributeFilter: ['class'] });
-            };
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
-            else watch();
+            var q = bars.setStyle({ style: oldWebView ? 'DEFAULT' : 'LIGHT' });
+            if (q && q.catch) q.catch(function () {});
           }
         } catch (e) {}
         setTimeout(function () {

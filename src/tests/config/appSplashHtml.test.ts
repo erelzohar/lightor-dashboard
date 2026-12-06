@@ -208,34 +208,39 @@ describe('index.html loading screen (LT-750)', () => {
     }
   });
 
-  it('on Android keeps dark status bar icons on the lavender until the splash fades, then the system style', async () => {
-    vi.useFakeTimers();
-    const setStyle = vi.fn(() => Promise.resolve());
-    (window as unknown as { Capacitor?: unknown }).Capacitor = {
-      isNativePlatform: () => true,
-      getPlatform: () => 'android',
-      Plugins: { SplashScreen: { hide: () => Promise.resolve() }, SystemBars: { setStyle } },
-    };
-    document.body.innerHTML = '<div id="lt-app-splash" aria-hidden="true"><i><b></b></i></div>';
-    new Function(inlineScript)();
-    expect(setStyle).toHaveBeenCalledWith({ style: 'LIGHT' });
-    expect(setStyle).toHaveBeenCalledTimes(1);
-    document.getElementById('lt-app-splash')?.classList.add('lt-splash-out');
-    await vi.advanceTimersByTimeAsync(0);
-    expect(setStyle).toHaveBeenLastCalledWith({ style: 'DEFAULT' });
-    expect(setStyle).toHaveBeenCalledTimes(2);
+  it('asks for dark status bar icons on the lavender at once, on both platforms, and leaves the rest to the page', () => {
+    for (const platform of ['android', 'ios']) {
+      const setStyle = vi.fn(() => Promise.resolve());
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => platform,
+        Plugins: { SystemBars: { setStyle } },
+      };
+      document.body.innerHTML = '<div id="lt-app-splash" aria-hidden="true"><i><b></b></i></div>';
+      new Function(inlineScript)();
+      expect(setStyle.mock.calls).toEqual([[{ style: 'LIGHT' }]]);
+      // It does not hand the bar back itself when the splash fades (lib/systemBars does, per page).
+      document.getElementById('lt-app-splash')?.classList.add('lt-splash-out');
+      expect(setStyle).toHaveBeenCalledTimes(1);
+      document.documentElement.classList.remove('lt-android', 'lt-app-splash');
+    }
   });
 
-  it('leaves the status bar alone on iOS', () => {
-    const setStyle = vi.fn();
-    (window as unknown as { Capacitor?: unknown }).Capacitor = {
-      isNativePlatform: () => true,
-      getPlatform: () => 'ios',
-      Plugins: { SystemBars: { setStyle } },
-    };
-    document.body.innerHTML = '<div id="lt-app-splash" aria-hidden="true"><i><b></b></i></div>';
-    new Function(inlineScript)();
-    expect(setStyle).not.toHaveBeenCalled();
+  it('on Android with a WebView older than 140 leaves the icons to the phone (no edge to edge there)', () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16; wv) Chrome/133.0.6943.137 Mobile');
+    try {
+      const setStyle = vi.fn(() => Promise.resolve());
+      (window as unknown as { Capacitor?: unknown }).Capacitor = {
+        isNativePlatform: () => true,
+        getPlatform: () => 'android',
+        Plugins: { SystemBars: { setStyle } },
+      };
+      document.body.innerHTML = '<div id="lt-app-splash" aria-hidden="true"><i><b></b></i></div>';
+      new Function(inlineScript)();
+      expect(setStyle.mock.calls).toEqual([[{ style: 'DEFAULT' }]]);
+    } finally {
+      ua.mockRestore();
+    }
   });
 
   it('an older shell without the plugin, or a hide that throws, never breaks the page', () => {

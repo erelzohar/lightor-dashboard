@@ -85,6 +85,14 @@ const config: CapacitorConfig = {
       launchFadeOutDuration: 150,
       showSpinner: false,
     },
+    // LT-752: Capacitor's own status bar plugin (core, both platforms) starts
+    // with dark icons, for the lavender launch and loading screens in dark
+    // mode too; after the loading screen each page sets its own
+    // (src/lib/systemBars.ts). Its default would follow the phone's mode:
+    // light icons on the lavender in dark mode.
+    SystemBars: {
+      style: 'LIGHT',
+    },
     FirebaseMessaging: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
