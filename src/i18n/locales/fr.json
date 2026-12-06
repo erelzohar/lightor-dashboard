@@ -2684,6 +2684,13 @@
     "back": "Retour à la connexion",
     "loading": "Chargement..."
   },
+  "welcome": {
+    "title": "Votre site prêt en une minute",
+    "body": "Dites à Lighty ce dont vous avez besoin, et il vous crée un site",
+    "new_account": "Je suis nouveau, créons un site",
+    "have_account": "J'ai déjà un compte",
+    "back": "Retour"
+  },
   "siteBuilder": {
     "frameTitle": "Créez votre site avec Lighty",
     "loading": "Chargement de Lighty..."

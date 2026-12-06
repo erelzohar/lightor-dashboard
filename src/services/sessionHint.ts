@@ -14,6 +14,8 @@
  * signed-out state at once. Anything that finds a session by other means
  * (the pre-cookie migration shim, the native app's Bearer) still probes.
  */
+import { markDeviceHadSession } from './deviceSession';
+
 const KEY = 'lightor.signedIn';
 
 // localStorage can throw (Safari private mode, blocked storage); a hint that
@@ -27,6 +29,8 @@ export const hasSessionHint = (): boolean => {
 };
 
 export const setSessionHint = (): void => {
+  // LT-753: a session existed on this device (kept after signing out).
+  markDeviceHadSession();
   try {
     localStorage.setItem(KEY, '1');
   } catch {

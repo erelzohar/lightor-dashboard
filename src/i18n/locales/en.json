@@ -2680,6 +2680,13 @@
     "back": "Back to sign in",
     "loading": "Loading..."
   },
+  "welcome": {
+    "title": "Your website, ready in a minute",
+    "body": "Tell Lighty what you need, and he'll build you a website",
+    "new_account": "I'm new, let's build a website",
+    "have_account": "I already have an account",
+    "back": "Back"
+  },
   "siteBuilder": {
     "frameTitle": "Build your site with Lighty",
     "loading": "Loading Lighty..."

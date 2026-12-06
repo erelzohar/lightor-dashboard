@@ -44,6 +44,7 @@ import ScheduleVacations from './pages/ScheduleVacations';
 import VerifyEmail from './pages/VerifyEmail';
 import Handoff from './pages/Handoff';
 import Signup from './pages/Signup';
+import Welcome from './pages/Welcome';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AppUrlOpenListener from './components/routing/AppUrlOpenListener';
@@ -94,6 +95,8 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/handoff" element={<Handoff />} />
                   <Route path="/signup" element={<Signup />} />
+                  {/* LT-753: the app's first screen for a device never signed in. */}
+                  <Route path="/welcome" element={<Welcome />} />
                   {/* LT-315: signed-out pages — the emailed link lands on the second. */}
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password/:token" element={<ResetPassword />} />

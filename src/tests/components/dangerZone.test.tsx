@@ -96,6 +96,20 @@ describe('DangerZoneSection (LT-315)', () => {
     expect(deleteAccount).toHaveBeenCalledWith({ password: 'right1' });
   });
 
+  it('forgets that this device had a session: its owner is a new visitor again (LT-753)', async () => {
+    localStorage.setItem('lightor.hadSession', '1');
+    authState.user = { email: 'jane@biz.com', hasPassword: true };
+    vi.mocked(deleteAccount).mockResolvedValue(undefined);
+    openDialog();
+    fireEvent.change(screen.getByLabelText('danger.passwordLabel'), { target: { value: 'right1' } });
+    fireEvent.click(screen.getByText('danger.modalConfirm'));
+
+    await waitFor(() => expect(logout).toHaveBeenCalled());
+    expect(localStorage.getItem('lightor.hadSession')).toBeNull();
+    // On the web the next screen is the sign-in page, as before.
+    expect(navigate).toHaveBeenCalledWith('/login', { replace: true });
+  });
+
   it('says under the field when the typed email is not the account\'s (400 EMAIL_MISMATCH)', async () => {
     authState.user = { email: 'jane@biz.com', googleId: 'g1', hasPassword: false };
     vi.mocked(deleteAccount).mockRejectedValue(new AuthRequestError('Confirmation email does not match', 400, 'EMAIL_MISMATCH'));

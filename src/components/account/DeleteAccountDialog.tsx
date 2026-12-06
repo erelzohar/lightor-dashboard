@@ -6,6 +6,8 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 import { useAuth } from '../../contexts/AuthContext';
 import { deleteAccount, getDeletionPreview, type AuthRequestError, type DeletionPreview } from '../../services/authApi';
+import { forgetDeviceSession } from '../../services/deviceSession';
+import { signedOutStart } from '../../lib/welcome';
 import { STORE_SUBSCRIPTIONS_URL, billsOnAfterDeletion, storeOfAccount } from '../../lib/storeLinks';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -91,7 +93,9 @@ const DeleteAccountDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
       await deleteAccount(needPassword ? { password } : { confirmEmail: confirmEmail.trim() });
       toast.success(t('danger.deleted'), { duration: 6000 });
       logout();
-      navigate('/login', { replace: true });
+      // LT-753: its owner is a new visitor on this device again.
+      forgetDeviceSession();
+      navigate(signedOutStart(), { replace: true });
     } catch (error) {
       // The API answers 400 with a code since LT-315; older deploys said 401
       // with these messages (no longer taken for an expired session).

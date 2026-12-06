@@ -107,6 +107,8 @@ describe('Handoff', () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
     expect(hasSessionHint()).toBe(true);
+    // LT-753: and this device has had a session (the app's welcome screen is done with).
+    expect(localStorage.getItem('lightor.hadSession')).toBe('1');
   });
 
   it('reads a token that is not the first fragment parameter', async () => {

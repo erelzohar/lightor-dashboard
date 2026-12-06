@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import globals from '../services/globals';
+import { welcomeApplies } from '../lib/welcome';
 
 /**
  * LT-486 — a new account made inside the app. The page frames the signup form
@@ -78,9 +79,10 @@ const Signup: React.FC = () => {
       data-testid="signup-page"
     >
       <div className="flex items-center px-4 py-2 shrink-0">
-        <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white">
+        {/* LT-753: back to the welcome screen where it is the app's first screen. */}
+        <Link to={welcomeApplies() ? '/welcome' : '/login'} className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white">
           <BackArrow size={16} aria-hidden="true" />
-          {t('signup.back')}
+          {welcomeApplies() ? t('welcome.back') : t('signup.back')}
         </Link>
       </div>
       <div className="relative flex-1 min-h-0">

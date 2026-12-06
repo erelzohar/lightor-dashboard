@@ -23,6 +23,15 @@ const capacitor = (): CapacitorGlobal | undefined =>
 /** True inside the iOS/Android app, false in any browser (including a PWA). */
 export const isNativeApp = (): boolean => capacitor()?.isNativePlatform?.() === true;
 
+/**
+ * Is this page the app's own web view? (LT-753) The same notion as the
+ * loading screen's guard in index.html: the app's origin host
+ * (capacitor://app.lightor.app on iOS, https://app.lightor.app on Android,
+ * served by no web server) or Capacitor's own answer.
+ */
+export const isAppShell = (): boolean =>
+  isNativeApp() || (typeof window !== 'undefined' && window.location?.hostname === 'app.lightor.app');
+
 /** 'ios' | 'android' inside the app, 'web' everywhere else. */
 export const nativePlatform = (): 'ios' | 'android' | 'web' => {
   if (!isNativeApp()) return 'web';

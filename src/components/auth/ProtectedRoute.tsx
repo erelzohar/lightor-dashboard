@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Loader } from 'lucide-react';
 import VerifyEmailGate from './VerifyEmailGate';
 import OfflineScreen from './OfflineScreen';
+import { signedOutStart } from '../../lib/welcome';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -39,7 +40,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   if (auth.offline) return <OfflineScreen />;
 
   if (!auth.isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    // LT-753: in the app, a device never signed in starts on the welcome screen.
+    return <Navigate to={signedOutStart()} replace />;
   }
 
   if (auth.user && !auth.user.isVerified && pastGrace(auth.user.createdAt)) {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { welcomeApplies } from '../lib/welcome';
 import { useTranslation } from 'react-i18next';
 import { useGoogleLogin } from '@react-oauth/google';
 import FacebookLoginPkg from '@greatsumini/react-facebook-login';
@@ -108,6 +110,7 @@ const Login: React.FC = () => {
   if (auth.offline) return <OfflineScreen />;
 
   document.title = t('login.title');
+  const BackArrow = i18n.dir?.() === 'rtl' ? ArrowRight : ArrowLeft;
 
   const page = (onFacebookLogin?: () => void) => (
         <div className="min-h-screen flex flex-col lg:flex-row w-full">
@@ -191,6 +194,19 @@ const Login: React.FC = () => {
             "
           >
             <div className="w-full flex flex-col items-center gap-6">
+              {/* LT-753: in the app, before any sign-in here, the way back to the welcome screen. */}
+              {welcomeApplies() && (
+                <div className="w-full max-w-sm">
+                  <Link
+                    to="/welcome"
+                    className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-white/80 hover:text-white"
+                    data-testid="login-back-to-welcome"
+                  >
+                    <BackArrow size={16} aria-hidden="true" />
+                    {t('welcome.back')}
+                  </Link>
+                </div>
+              )}
               <SignInCard
                 // Clear a stale native Google error when the form is used, so
                 // the banner below never shows last attempt's message.
