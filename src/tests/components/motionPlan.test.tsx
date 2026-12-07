@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SectionPanel from '../../components/siteEditor/SectionPanel';
-import { FREE_DEFAULTS, PAID_LAYOUTS, isPaidDesign } from '../../utils/editorOptions';
+import { FREE_DEFAULTS, OWN_BACKDROP_HEROES, PAID_LAYOUTS, isPaidDesign, sectionLabel } from '../../utils/editorOptions';
 
 const { t, plan, app } = vi.hoisted(() => ({
   t: (k: string) => k,
@@ -51,6 +51,15 @@ describe('the paid designs (LT-570)', () => {
 
   it("crowns LT-744's pendulum hero", () => {
     expect(isPaidDesign('hero', 'pendulum')).toBe(true);
+  });
+
+  it("crowns LT-758's floating pictures, under their own name (not the navbar's 'floating')", () => {
+    expect(isPaidDesign('hero', 'floating')).toBe(true);
+    expect(sectionLabel('hero', 'floating', 'he')).toBe('תמונות מרחפות');
+    expect(sectionLabel('hero', 'floating', 'en')).toBe('Floating pictures');
+    expect(sectionLabel('navbar', 'floating', 'en')).toBe('Floating');
+    // It draws its own backdrop: no background chips under it.
+    expect(OWN_BACKDROP_HEROES).toContain('floating');
   });
 
   it("crowns LT-744's dealt highlights", () => {
@@ -120,6 +129,14 @@ describe('the section panel on the free plan', () => {
     fireEvent.click(within(group).getByRole('radio', { name: 'Liquid metal' }));
     expect(onUpdate).not.toHaveBeenCalled();
     expect(screen.getByTestId('paid-note')).toBeTruthy();
+  });
+
+  it('LT-758: the floating hero offers no background (it draws its own), and the free plan lights the full picture', async () => {
+    panel({ design: {}, blocks: [{ id: 'h1', type: 'hero', variant: 'floating' }], components: { hero: { visible: true, bgType: 'fog' } } }, 'h1', 'hero');
+    await settled();
+    expect(screen.queryByRole('radiogroup', { name: 'siteEditor.section.heroBackground' })).toBeNull();
+    expect(chipOf('Full image')).toHaveAttribute('aria-checked', 'true');
+    expect(crowned('Floating pictures')).toBe(true);
   });
 
   it('in the app offers no paid design, marks nothing and sells nothing', async () => {

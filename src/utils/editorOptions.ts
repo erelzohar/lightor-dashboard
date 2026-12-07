@@ -19,10 +19,13 @@ export const optionLabel = (names: Named, value: string, lang: string): string =
 
 /**
  * LT-605: a look whose value another section already names differently ('wall'
- * is the highlights' typographic wall and the products' wall of shelves).
+ * is the highlights' typographic wall and the products' wall of shelves; LT-758:
+ * 'floating' the navbar's and the hero's).
  */
 const OWN_NAMES: Record<string, Named> = {
   products: { wall: { he: 'קיר מדפים', en: 'Wall of shelves' } },
+  // LT-758: the site's own pictures floating at three depths round the words ('floating' is also the navbar's "צף").
+  hero: { floating: { he: 'תמונות מרחפות', en: 'Floating pictures' } },
   // LT-610: the blog's section on the home page (Erel's pastes).
   blog: {
     latest: { he: 'הפוסטים האחרונים', en: 'Latest posts' },
@@ -156,8 +159,11 @@ export const THEMES: Named = {
 export const HERO_BACKGROUNDS = ['fog', 'clouds', 'clouds2', 'topology', 'trunk', 'birds', 'net', 'sonar', 'metal'] as const;
 /** LT-531: these two are `design.decor`, which the site draws in place of `bgType`. */
 export const DECOR_BACKGROUNDS: readonly string[] = ['sonar', 'metal'];
-/** LT-531: the heroes that draw their own backdrop; a background chip would do nothing there. */
-export const OWN_BACKDROP_HEROES: readonly string[] = ['parallax', 'expand', 'aero', 'collage', 'slant', 'mesh', 'fan', 'pendulum'];
+/**
+ * LT-531: the heroes that draw their own backdrop; a background chip would do nothing there.
+ * LT-758: the floating pictures run edge to edge over the page's own colours.
+ */
+export const OWN_BACKDROP_HEROES: readonly string[] = ['parallax', 'expand', 'aero', 'collage', 'slant', 'mesh', 'fan', 'pendulum', 'floating'];
 
 /**
  * LT-570 (Erel 2026-11-03/04): the paid designs, by the section they lay out
@@ -168,7 +174,8 @@ export const OWN_BACKDROP_HEROES: readonly string[] = ['parallax', 'expand', 'ae
  */
 export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   // LT-605: the hero over a live field of colours. LT-744: the charm that swings on its cord.
-  hero: ['parallax', 'expand', 'mesh', 'pendulum'],
+  // LT-758: the pictures that float and drift by themselves.
+  hero: ['parallax', 'expand', 'mesh', 'pendulum', 'floating'],
   gallery: ['clothesline', 'cascade', 'curve'],
   portfolio: ['clothesline', 'cascade', 'curve'],
   products: ['belt', 'hanger', 'coverflow', 'orbit'],
@@ -327,7 +334,7 @@ export interface SectionDef {
   outsideBlocks?: boolean;
 }
 
-const HERO_LAYOUTS = ['image-right', 'centered', 'split', 'text-first', 'poster-split', 'poster-statement', 'fullbleed', 'parallax', 'expand', 'aero', 'collage', 'slant', 'mesh', 'fan', 'pendulum'];
+const HERO_LAYOUTS = ['image-right', 'centered', 'split', 'text-first', 'poster-split', 'poster-statement', 'fullbleed', 'parallax', 'expand', 'aero', 'collage', 'slant', 'mesh', 'fan', 'pendulum', 'floating'];
 const GALLERY_LAYOUTS = ['grid', 'masonry', 'filmstrip', 'polaroid', 'flash', 'bento', 'scroller', 'spotlight', 'carousel', 'clothesline', 'curve', 'cascade'];
 const QUOTE_LAYOUTS = ['cards', 'quote', 'bubbles', 'marquee', 'spotlight', 'editorial'];
 const FAQ_STYLES = ['cards', 'lines', 'numbered', 'pills', 'split'];

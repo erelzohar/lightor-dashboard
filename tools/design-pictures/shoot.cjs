@@ -167,11 +167,15 @@ const swatch = (n) => async (h) => {
   const all = await h.frame.$$('.lt-stage-swatch');
   if (all[n]) await all[n].click();
 };
+// LT-758: the floating pictures follow the mouse, each by its depth: the loop sweeps the mouse across the hero.
+const sweep = (x, y) => async (h) => { await h.page.mouse.move(x, y, { steps: 14 }); };
 const ACTS = {
   'productPage-stage': [{ at: 500, run: swatch(1) }, { at: 1900, run: swatch(2) }],
+  'hero-floating': [{ at: 0, run: sweep(1180, 640) }, { at: 1500, run: sweep(100, 160) }, { at: 3000, run: sweep(640, 400) }],
 };
 /** Time-lapses: how long to film for the usual number of frames. */
-const LAPSE = { 'hero-mesh': 9600 };
+// LT-758: the floating pictures' loop as long as its sweep.
+const LAPSE = { 'hero-mesh': 9600, 'hero-floating': 4400 };
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
