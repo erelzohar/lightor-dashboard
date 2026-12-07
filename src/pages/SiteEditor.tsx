@@ -23,7 +23,8 @@ import { useDraft, type DraftUpdate } from '../hooks/useDraft';
 import { usePreviewBridge, type SiteField, type SiteSelection } from '../hooks/usePreviewBridge';
 import { switchFade, useDeviceSwitch } from '../hooks/useDeviceSwitch';
 import { PhoneSurround, phoneBox } from '../components/siteEditor/phoneShell';
-import { getAt, patchBlock, removeAt, setAt } from '../utils/editorPaths';
+import { blockById, getAt, patchBlock, removeAt, setAt } from '../utils/editorPaths';
+import { blockLookOf } from '../utils/editorOptions';
 import { fieldInfo, galleryItemPath, sectionFieldsFromConfig } from '../utils/editorFields';
 import { addGalleryPhoto, addSection, availabilityOf, cleanForSave, moveBlockTo, rowsOf, withBlocks, type SectionRow } from '../utils/siteSections';
 import { aiService } from '../services/aiApi';
@@ -32,6 +33,7 @@ import { fetchMyEntitlements } from '../services/entitlementsApi';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import TextPanel from '../components/siteEditor/TextPanel';
 import ButtonStyleSelect from '../components/siteEditor/ButtonStyleSelect';
+import { TitleHeadlineChoices } from '../components/siteEditor/HeadlineChoices';
 import ImagePanel from '../components/siteEditor/ImagePanel';
 import SectionPanel from '../components/siteEditor/SectionPanel';
 import PagePanel from '../components/siteEditor/PagePanel';
@@ -65,6 +67,13 @@ const siteImagesOf = (config: WebConfig): string[] => {
     ...(config.appointmentTypes ?? []).map((a) => a.image ?? ''),
   ].filter((n): n is string => !!n);
   return Array.from(new Set(names));
+};
+
+/** LT-758: the opening's look as the site draws it: its block's (a composed page), else the design's. */
+const heroLookOf = (config: unknown, section: string | null | undefined): string | undefined => {
+  const design = (getAt(config, 'design') ?? {}) as Record<string, unknown>;
+  const block = blockById(config, section);
+  return blockLookOf('hero', block?.type === 'hero' ? block.variant : undefined, design);
 };
 
 /**
@@ -548,6 +557,14 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
           return next;
         })}
       >
+        {/* LT-758: the opening's title offers how it moves beside its words (the same list as the opening's panel). */}
+        {path === 'components.hero.title' && selection.sectionType === 'hero' && (
+          <TitleHeadlineChoices
+            value={getAt(draft.value, 'design.headlineMotion') as string | undefined}
+            heroLayout={heroLookOf(draft.value, selection.section)}
+            onChange={(v) => setField('design.headlineMotion', v)}
+          />
+        )}
         {/* LT-693 (Erel): the opening's main button offers its design beside its words. The menu's button keeps its own look. */}
         {path === 'components.hero.cta' && selection.sectionType === 'hero' && (
           <ButtonStyleSelect

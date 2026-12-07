@@ -2456,6 +2456,7 @@
     },
     "section": {
       "heroBackground": "تأثير الخلفية",
+      "headline": "تأثير العنوان",
       "layout": "النمط",
       "visible": "معروض في الموقع",
       "tone": "الخلفية",

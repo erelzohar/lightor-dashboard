@@ -53,6 +53,9 @@ const designs = () => {
   // LT-610: the blog's page and a post's page.
   for (const value of Object.keys(O.BLOG_PAGE_LAYOUTS)) list.push({ key: `blogPage-${value}`, group: 'blogPage', value, kind: 'blogPage', moving: false });
   for (const value of Object.keys(O.POST_PAGE_LAYOUTS)) list.push({ key: `postPage-${value}`, group: 'postPage', value, kind: 'postPage', moving: false });
+  // LT-758: how the opening's title moves, shot round the words; every one but the plain title has a loop
+  // (the rotating line turning, the marker and the words' entrance replayed).
+  for (const value of Object.keys(O.HEADLINE_MOTIONS || {})) list.push({ key: `headline-${value}`, group: 'headline', value, kind: 'headline', moving: value !== 'none' });
   return list;
 };
 
@@ -67,6 +70,9 @@ const configOf = (lang, d) => {
       return site(lang, { blocks: [block(lang, 'hero', d.value), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid'), block(lang, 'contact', 'split')] });
     case 'navbar':
       return site(lang, { design: { navbarStyle: d.value }, blocks: [block(lang, 'hero', 'image-right'), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid')] });
+    case 'headline':
+      // The words first (text-first): the title and its line stand high on the screen, whole in the crop.
+      return site(lang, { navbar: false, design: { headlineMotion: d.value }, blocks: [block(lang, 'hero', 'text-first'), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid'), block(lang, 'contact', 'split')] });
     case 'herobg': {
       const decor = O.DECOR_BACKGROUNDS.includes(d.value);
       return site(lang, { bgType: decor ? 'fog' : d.value, design: { decor: decor ? d.value : 'none' }, blocks: [block(lang, 'hero', 'centered'), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid')] });
@@ -144,6 +150,24 @@ const cardCrop = async (h, value) => {
   return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
 };
 
+/** LT-758: the opening's words (the title and the rotating line under it), grown to 16:10 within the viewport. */
+const wordsCrop = async (h) => {
+  const r = await h.frame.evaluate(() => {
+    const boxes = [document.querySelector('#home h1'), document.querySelector('#home [data-testid="headline-rotate"]')]
+      .filter(Boolean).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0);
+    if (!boxes.length) return null;
+    return { x0: Math.min(...boxes.map((b) => b.left)), y0: Math.min(...boxes.map((b) => b.top)), x1: Math.max(...boxes.map((b) => b.right)), y1: Math.max(...boxes.map((b) => b.bottom)) };
+  });
+  if (!r) return null;
+  const pad = 56;
+  let w = Math.max(r.x1 - r.x0 + 2 * pad, (r.y1 - r.y0 + 2 * pad) * 1.6);
+  w = Math.min(w, W);
+  const hh = w / 1.6;
+  let x = (r.x0 + r.x1) / 2 - w / 2, y = (r.y0 + r.y1) / 2 - hh / 2;
+  x = Math.max(0, Math.min(W - w, x)); y = Math.max(0, Math.min(H - hh, y));
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
+};
+
 const EXTRA_WAIT = { 'contact-bubbles': 9000 };
 
 const SCROLL_HEROES = ['parallax', 'expand'];
@@ -173,6 +197,8 @@ const ACTS = {
   'productPage-stage': [{ at: 500, run: swatch(1) }, { at: 1900, run: swatch(2) }],
   'hero-floating': [{ at: 0, run: sweep(1180, 640) }, { at: 1500, run: sweep(100, 160) }, { at: 3000, run: sweep(640, 400) }],
 };
+/** LT-758: filmed in real time for longer (the rotating line: two turns). */
+const LONG = { 'headline-rotate': 5600 };
 /** Time-lapses: how long to film for the usual number of frames. */
 // LT-758: the flowing lines drift over 20 to 35 s: filmed over 12 s; the floating pictures' loop as long as its sweep.
 const LAPSE = { 'hero-mesh': 9600, 'herobg-paths': 12000, 'hero-floating': 4400 };
@@ -237,8 +263,8 @@ const frames = async (h, d, dir, clip) => {
   // LT-605: a design that answers a tap shows it in its loop (the stage takes on a colour, then another).
   const acts = ACTS[d.key] ? [...ACTS[d.key]] : [];
   // A field that drifts slowly is filmed as a time-lapse: as many frames over a longer time, played at the usual pace.
-  const span = LAPSE[d.key] || 3200;
-  const gap = (90 * span) / 3200;
+  const span = LAPSE[d.key] || LONG[d.key] || 3200;
+  const gap = LAPSE[d.key] ? (90 * span) / 3200 : 90;
   const start = Date.now();
   const end = start + span;
   while (Date.now() < end) {
@@ -268,8 +294,9 @@ const shootOne = async (h, lang, d, out) => {
     meta.height = Math.min(meta.height || SECTION_H, SECTION_H);
   }
   if (d.kind === 'card') meta.crop = await cardCrop(h, d.value);
+  if (d.kind === 'headline') meta.crop = await wordsCrop(h);
   // What the picture is made of: the page's first screen, the section (up to SECTION_MAX), or the cards.
-  meta.clip = d.kind === 'card' && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
+  meta.clip = (d.kind === 'card' || d.kind === 'headline') && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
     : tall(d) ? { x: 0, y: 0, width: W, height: Math.max(1, Math.min(meta.height || H, SECTION_MAX)) }
     : { x: 0, y: 0, width: W, height: H };
   // LT-744: the pinned screen whole (its cards stand in its middle).
@@ -283,6 +310,8 @@ const shootOne = async (h, lang, d, out) => {
     meta.clip = { x: 0, y: SECTION_H - c.h, width: W, height: c.h };
   }
   await h.page.screenshot({ path: path.join(out, `${d.key}.png`), clip: meta.clip });
+  // LT-758: an entrance that plays once is filmed from its start: the opening drawn afresh (new block ids).
+  if (d.kind === 'headline' && d.moving && d.value !== 'rotate') await h.show(configOf(lang, d), 40);
   if (d.moving) meta.anim = await frames(h, d, path.join(out, d.key), meta.clip);
   meta.errors = h.errors.slice(0, 3);
   fs.writeFileSync(path.join(out, `${d.key}.json`), JSON.stringify(meta, null, 1));

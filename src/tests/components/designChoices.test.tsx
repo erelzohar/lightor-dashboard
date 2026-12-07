@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import DesignChoices, { designPicture, movesByItself, pictureGroup } from '../../components/siteEditor/DesignChoices';
 import PagePanel from '../../components/siteEditor/PagePanel';
-import { FONTS, HERO_BACKGROUNDS, PRODUCTS_PAGE_LAYOUTS, PRODUCT_CARDS, PRODUCT_PAGE_LAYOUTS, SECTIONS, BLOG_PAGE_LAYOUTS, POST_PAGE_LAYOUTS } from '../../utils/editorOptions';
+import { FONTS, HEADLINE_MOTIONS, HERO_BACKGROUNDS, PRODUCTS_PAGE_LAYOUTS, PRODUCT_CARDS, PRODUCT_PAGE_LAYOUTS, SECTIONS, BLOG_PAGE_LAYOUTS, POST_PAGE_LAYOUTS } from '../../utils/editorOptions';
 import Select from '../../components/ui/Select';
 import { ButtonSample, CardSample, CornerSample, FontSample, ThemeSample, useSampleFonts } from '../../components/siteEditor/ThemeSamples';
 import { optionOf } from '../helpers/dropdown';
@@ -55,6 +55,10 @@ describe('a picture of every design (LT-595)', () => {
     expect(movesByItself('herobg', 'metal')).toBe(true);
     expect(movesByItself('herobg', 'fog')).toBe(false);
     expect(movesByItself('contact', 'bubbles')).toBe(true);
+    // LT-758: every title motion but the plain one has its loop (the marker and the words play once on the site).
+    for (const v of ['rotate', 'highlight', 'wordfade']) expect(movesByItself('headline', v)).toBe(true);
+    expect(movesByItself('headline', 'none')).toBe(false);
+    expect(movesByItself('headline', 'toString')).toBe(false);
   });
 
   it('every design the editor offers has its picture in both languages, and a loop where it moves by itself', () => {
@@ -67,6 +71,8 @@ describe('a picture of every design (LT-595)', () => {
       // LT-610: the blog's page and a post's.
       ...Object.keys(BLOG_PAGE_LAYOUTS).map((v): [string, string] => ['blogPage', v]),
       ...Object.keys(POST_PAGE_LAYOUTS).map((v): [string, string] => ['postPage', v]),
+      // LT-758: how the opening's title moves.
+      ...Object.keys(HEADLINE_MOTIONS).map((v): [string, string] => ['headline', v]),
     ];
     const missing: string[] = [];
     for (const [group, value] of choices) {

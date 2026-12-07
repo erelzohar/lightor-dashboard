@@ -129,6 +129,33 @@ export const BUTTON_STYLES: Named = {
   splash: { he: 'תלת ממד', en: '3D splash' },
 };
 
+/**
+ * LT-758 (round 2, Erel's picks): how the opening's main title moves
+ * (`design.headlineMotion`; absent = 'none'). 'rotate', a line under the title
+ * turning through the site's services (else products, else highlights), moves
+ * by itself: a paid design (the free plan shows the plain title). The marker
+ * and the words' entrance play once: on every plan.
+ */
+export const HEADLINE_MOTIONS: Named = {
+  none: { he: 'רגילה', en: 'Plain' },
+  rotate: { he: 'מילה מתחלפת', en: 'Rotating words' },
+  highlight: { he: 'מרקר', en: 'Marker' },
+  wordfade: { he: 'מילה אחרי מילה', en: 'Word by word' },
+};
+export const PAID_HEADLINES: readonly string[] = ['rotate'];
+/**
+ * The heroes whose own title treatment keeps some of them away (lightor-front
+ * heroes/headline.ts): the pendulum draws none (its two faces fit each headline
+ * by measuring it), the fan only the rotating line (its subtitle is coloured
+ * and its words already rise out of a blur). Every other hero draws all three.
+ */
+const OWN_TITLE_HEROES: Readonly<Record<string, readonly string[]>> = { pendulum: [], fan: ['rotate'] };
+/** The title motions a hero draws, 'none' first. */
+export const headlinesFor = (heroLayout: string | undefined): string[] => {
+  const own = heroLayout ? OWN_TITLE_HEROES[heroLayout] : undefined;
+  return Object.keys(HEADLINE_MOTIONS).filter((v) => v === 'none' || !own || own.includes(v));
+};
+
 export const RADII: Named = {
   none: { he: 'ישרות', en: 'Square' },
   sm: { he: 'מעט מעוגלות', en: 'Slightly rounded' },

@@ -15,6 +15,7 @@ import AiBox from './AiBox';
 import AddPhotoButton from './AddPhotoButton';
 import { fieldLabel, vocabLang } from './labels';
 import DesignChoices, { pictureGroup } from './DesignChoices';
+import HeadlineChoices from './HeadlineChoices';
 
 interface SectionPanelProps<T> {
   config: T;
@@ -195,6 +196,16 @@ function SectionPanel<T>({ config, section, sectionType, fields, onUpdate, onSel
             </div>
           )}
         </div>
+      )}
+
+      {/* LT-758: how the opening's title moves (the same list as in its title's panel). */}
+      {type === 'hero' && (
+        <HeadlineChoices
+          value={design.headlineMotion as string | undefined}
+          heroLayout={current}
+          held={held}
+          onChange={(v) => onUpdate(setAt(config, 'design.headlineMotion', v))}
+        />
       )}
 
       {/* LT-545: the products' card, where the layout draws one per product. */}

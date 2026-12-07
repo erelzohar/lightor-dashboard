@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PAID_BACKGROUNDS, PAID_LAYOUTS } from '../../utils/editorOptions';
+import { HEADLINE_MOTIONS, PAID_BACKGROUNDS, PAID_LAYOUTS } from '../../utils/editorOptions';
 import { PaidMark } from './MotionPlan';
 
 /**
@@ -15,9 +15,15 @@ import { PaidMark } from './MotionPlan';
 export const pictureGroup = (type: string): string =>
   type === 'portfolio' ? 'gallery' : type === 'testimonials' ? 'quote' : type;
 
-/** The groups whose moving designs have a loop: a section's paid layouts, the hero's paid backdrops. */
+/**
+ * The groups whose moving designs have a loop: a section's paid layouts, the hero's paid backdrops, and
+ * (LT-758) every title motion but the plain one: the rotating line, and the marker and the words' entrance,
+ * which play once on the site and are looped in their pictures.
+ */
 export const movesByItself = (group: string, value: string): boolean =>
-  group === 'herobg' ? PAID_BACKGROUNDS.includes(value) : (PAID_LAYOUTS[group] ?? []).includes(value);
+  group === 'herobg' ? PAID_BACKGROUNDS.includes(value)
+    : group === 'headline' ? value !== 'none' && Object.prototype.hasOwnProperty.call(HEADLINE_MOTIONS, value)
+    : (PAID_LAYOUTS[group] ?? []).includes(value);
 
 /** Hebrew pictures for Hebrew, English for the rest (as the style pictures, LT-426). */
 export const designPicture = (group: string, value: string, language: string, loop = false): string =>

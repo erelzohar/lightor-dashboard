@@ -2410,6 +2410,7 @@
     },
     "section": {
       "heroBackground": "אפקט רקע",
+      "headline": "אפקט כותרת",
       "layout": "סגנון",
       "visible": "מוצג באתר",
       "tone": "רקע",
