@@ -156,9 +156,12 @@ export const THEMES: Named = {
  * the public site's Vanta effects (lightor-front Hero.tsx VANTA_IMPORTERS).
  * 'gradient', 'rings' and anything unknown render fog there, so they read as fog here.
  */
-export const HERO_BACKGROUNDS = ['fog', 'clouds', 'clouds2', 'topology', 'trunk', 'birds', 'net', 'sonar', 'metal'] as const;
-/** LT-531: these two are `design.decor`, which the site draws in place of `bgType`. */
-export const DECOR_BACKGROUNDS: readonly string[] = ['sonar', 'metal'];
+export const HERO_BACKGROUNDS = ['fog', 'clouds', 'clouds2', 'topology', 'trunk', 'birds', 'net', 'sonar', 'metal', 'paths', 'dots', 'grid', 'glow', 'diagonal'] as const;
+/**
+ * LT-531: these are `design.decor`, which the site draws in place of `bgType`. LT-758: the lines
+ * flowing behind the words (Kokonut's background paths, paid) and four still patterns (Pattern Craft's, free).
+ */
+export const DECOR_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths', 'dots', 'grid', 'glow', 'diagonal'];
 /**
  * LT-531: the heroes that draw their own backdrop; a background chip would do nothing there.
  * LT-758: the floating pictures run edge to edge over the page's own colours.
@@ -188,7 +191,8 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   // LT-744: the footer the page slides up off, its glow and strip moving by themselves.
   footer: ['curtain'],
 };
-export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal'];
+// LT-758: the lines that flow by themselves (the still patterns are on every plan).
+export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths'];
 export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
@@ -203,6 +207,12 @@ export const HERO_BACKGROUND_NAMES: Named = {
   net: { he: 'רשת', en: 'Network' },
   sonar: { he: 'נקודות', en: 'Sonar' },
   metal: { he: 'מתכת נוזלית', en: 'Liquid metal' },
+  // LT-758: the lines flowing behind the words, and the four still patterns.
+  paths: { he: 'קווים זורמים', en: 'Flowing lines' },
+  dots: { he: 'נקודות', en: 'Dots' },
+  grid: { he: 'רשת', en: 'Grid' },
+  glow: { he: 'הילה', en: 'Glow' },
+  diagonal: { he: 'פסים', en: 'Stripes' },
 };
 export const heroBackgroundOf = (raw: unknown, decor?: unknown): string => {
   if (typeof decor === 'string' && DECOR_BACKGROUNDS.includes(decor)) return decor;

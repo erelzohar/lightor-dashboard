@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SectionPanel from '../../components/siteEditor/SectionPanel';
-import { FREE_DEFAULTS, OWN_BACKDROP_HEROES, PAID_LAYOUTS, isPaidDesign, sectionLabel } from '../../utils/editorOptions';
+import { DECOR_BACKGROUNDS, FREE_DEFAULTS, HERO_BACKGROUNDS, OWN_BACKDROP_HEROES, PAID_BACKGROUNDS, PAID_LAYOUTS, isPaidDesign, sectionLabel } from '../../utils/editorOptions';
 
 const { t, plan, app } = vi.hoisted(() => ({
   t: (k: string) => k,
@@ -60,6 +60,15 @@ describe('the paid designs (LT-570)', () => {
     expect(sectionLabel('navbar', 'floating', 'en')).toBe('Floating');
     // It draws its own backdrop: no background chips under it.
     expect(OWN_BACKDROP_HEROES).toContain('floating');
+  });
+
+  it("LT-758's flowing lines are a paid backdrop, its four still patterns are not; all five are the design's decor", () => {
+    for (const v of ['paths', 'dots', 'grid', 'glow', 'diagonal']) {
+      expect(HERO_BACKGROUNDS).toContain(v);
+      expect(DECOR_BACKGROUNDS).toContain(v);
+    }
+    expect(PAID_BACKGROUNDS).toContain('paths');
+    for (const still of ['dots', 'grid', 'glow', 'diagonal']) expect(PAID_BACKGROUNDS).not.toContain(still);
   });
 
   it("crowns LT-744's dealt highlights", () => {
@@ -129,6 +138,24 @@ describe('the section panel on the free plan', () => {
     fireEvent.click(within(group).getByRole('radio', { name: 'Liquid metal' }));
     expect(onUpdate).not.toHaveBeenCalled();
     expect(screen.getByTestId('paid-note')).toBeTruthy();
+  });
+
+  it("LT-758: puts a still pattern on at once, holds the flowing lines back with the way to the plans", async () => {
+    const onUpdate = panel({ design: { decor: 'none' }, components: { hero: { visible: true, bgType: 'fog' } } }, 'hero', 'hero');
+    await settled();
+    const group = screen.getByRole('radiogroup', { name: 'siteEditor.section.heroBackground' });
+    expect(within(group).getByRole('radio', { name: 'Flowing lines' }).querySelector('[data-testid="paid-mark"]')).not.toBeNull();
+    expect(within(group).getByRole('radio', { name: 'Dots' }).querySelector('[data-testid="paid-mark"]')).toBeNull();
+    fireEvent.click(within(group).getByRole('radio', { name: 'Flowing lines' }));
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('paid-note')).toBeTruthy();
+    fireEvent.click(within(group).getByRole('radio', { name: 'Grid' }));
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0][0].design.decor).toBe('grid');
+    // A Vanta background chosen after a pattern clears the pattern.
+    fireEvent.click(within(group).getByRole('radio', { name: 'Clouds' }));
+    expect(onUpdate.mock.calls[1][0].design.decor).toBe('none');
+    expect(onUpdate.mock.calls[1][0].components.hero.bgType).toBe('clouds');
   });
 
   it('LT-758: the floating hero offers no background (it draws its own), and the free plan lights the full picture', async () => {

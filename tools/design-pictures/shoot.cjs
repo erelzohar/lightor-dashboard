@@ -174,8 +174,8 @@ const ACTS = {
   'hero-floating': [{ at: 0, run: sweep(1180, 640) }, { at: 1500, run: sweep(100, 160) }, { at: 3000, run: sweep(640, 400) }],
 };
 /** Time-lapses: how long to film for the usual number of frames. */
-// LT-758: the floating pictures' loop as long as its sweep.
-const LAPSE = { 'hero-mesh': 9600, 'hero-floating': 4400 };
+// LT-758: the flowing lines drift over 20 to 35 s: filmed over 12 s; the floating pictures' loop as long as its sweep.
+const LAPSE = { 'hero-mesh': 9600, 'herobg-paths': 12000, 'hero-floating': 4400 };
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
