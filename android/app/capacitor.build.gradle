@@ -16,6 +16,7 @@ dependencies {
     implementation project(':capacitor-haptics')
     implementation project(':capacitor-keyboard')
     implementation project(':capacitor-preferences')
+    implementation project(':capacitor-splash-screen')
     implementation project(':capawesome-capacitor-live-update')
     implementation project(':revenuecat-purchases-capacitor')
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LT-752: the launch screens' lavender, the web loading screen's #f1eefb
+         (index.html), in light and dark mode alike (no values-night copy). -->
+    <color name="lt_launch_background">#F1EEFB</color>
+</resources>

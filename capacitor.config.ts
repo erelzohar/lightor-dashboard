@@ -73,6 +73,26 @@ const config: CapacitorConfig = {
     Keyboard: {
       autoBackdropColor: 'dom',
     },
+    // LT-752: the system launch screen (a still Lighty on lavender) stays up
+    // until index.html's loading screen has drawn its first frame and hides
+    // it (SplashScreen.hide, 150 ms fade), so no white web view shows in
+    // between. The auto-hide at 5 s is only the net (with launchAutoHide off
+    // the plugin has no time limit at all); it is long so that a slow first
+    // start still shows Lighty, not the white web view.
+    SplashScreen: {
+      launchShowDuration: 5000,
+      launchAutoHide: true,
+      launchFadeOutDuration: 150,
+      showSpinner: false,
+    },
+    // LT-752: Capacitor's own status bar plugin (core, both platforms) starts
+    // with dark icons, for the lavender launch and loading screens in dark
+    // mode too; after the loading screen each page sets its own
+    // (src/lib/systemBars.ts). Its default would follow the phone's mode:
+    // light icons on the lavender in dark mode.
+    SystemBars: {
+      style: 'LIGHT',
+    },
     FirebaseMessaging: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },

@@ -6,7 +6,7 @@ import globals from '../services/globals';
 import { answerFrameHaptic } from '../lib/frameHaptic';
 import { isAppShell } from '../lib/platform';
 import { dropStartDraft, holdStartDraft } from '../services/startDraft';
-import { setSystemBars } from '../lib/systemBars';
+import { setSystemBars, useHiddenStatusBar } from '../lib/systemBars';
 import { useVirtualKeyboard } from '../hooks/useVirtualKeyboard';
 import LightyIcon from '../components/lighty/LightyIcon';
 import TopBand from '../components/app/TopBand';
@@ -34,6 +34,8 @@ const Start: React.FC = () => {
     () => `${globals.registerOrigin}/?embed=start&lang=${encodeURIComponent((i18n.language || 'he').slice(0, 2))}`,
   );
   const appShell = isAppShell();
+  // LT-752: no status bar while building, the wizard gets the whole screen.
+  useHiddenStatusBar(appShell);
 
   const hello = () => frameRef.current?.contentWindow?.postMessage({ type: 'LT_START_HELLO' }, globals.registerOrigin);
 
