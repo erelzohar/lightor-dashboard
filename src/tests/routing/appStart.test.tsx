@@ -52,6 +52,8 @@ vi.mock('../../contexts/AuthContext', () => ({
   }),
 }));
 vi.mock('react-hot-toast', () => ({ default: state.toast }));
+const lightTickMock = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/haptics', () => ({ lightTick: lightTickMock, impact: vi.fn() }));
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'he', dir: () => 'rtl' } }),
@@ -62,6 +64,7 @@ import {
   dropStartDraft, getStartDraft, holdStartDraft, resetStartDraftMemoryForTests, START_DRAFT_TTL_MS, startDraftLanguage,
 } from '../../services/startDraft';
 import { canSetSystemBars, setSystemBars } from '../../lib/systemBars';
+import { resetFrameHapticForTests } from '../../lib/frameHaptic';
 import Start from '../../pages/Start';
 import Join from '../../pages/Join';
 import Welcome from '../../pages/Welcome';
@@ -182,6 +185,20 @@ describe('/start: the wizard framed for a visitor with no account', () => {
     await fromFrame({ type: 'LT_START_SITE', draft: DRAFT }, 'https://evil.example');
     await fromFrame({ type: 'LT_START_SITE', draft: DRAFT }, globals.registerOrigin, window);
     expect(getStartDraft()).toBeNull();
+    expect(screen.getByTestId('start-page')).toBeInTheDocument();
+  });
+
+  // LT-755: the quick suggestions' scroll tick, from the frame only.
+  it("answers the frame's LT_HAPTIC tick with a light tick, from the frame on the register's origin only", async () => {
+    lightTickMock.mockReset();
+    resetFrameHapticForTests();
+    at('/start');
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' }, 'https://evil.example');
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' }, globals.registerOrigin, window);
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'buzz' });
+    expect(lightTickMock).not.toHaveBeenCalled();
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' });
+    expect(lightTickMock).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('start-page')).toBeInTheDocument();
   });
 

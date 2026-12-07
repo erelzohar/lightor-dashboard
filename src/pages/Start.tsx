@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import globals from '../services/globals';
+import { answerFrameHaptic } from '../lib/frameHaptic';
 import { isAppShell } from '../lib/platform';
 import { dropStartDraft, holdStartDraft } from '../services/startDraft';
 import { setSystemBars } from '../lib/systemBars';
@@ -41,6 +42,8 @@ const Start: React.FC = () => {
     const onMessage = (event: MessageEvent) => {
       const frame = frameRef.current?.contentWindow;
       if (!frame || event.source !== frame || event.origin !== globals.registerOrigin) return;
+      // LT-755: the quick suggestions' scroll tick, played by the app.
+      answerFrameHaptic(event.data);
       const data = event.data as { type?: unknown; draft?: unknown } | null;
       if (data?.type === 'LT_START_READY') {
         frame.postMessage({ type: 'LT_START_HELLO' }, globals.registerOrigin);

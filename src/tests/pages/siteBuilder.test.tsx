@@ -5,6 +5,7 @@ import { builderPass } from '../../services/authApi';
 import { fetchWebConfig } from '../../store/slices/webConfigSlice';
 import globals from '../../services/globals';
 import { getStartDraft, holdStartDraft, resetStartDraftMemoryForTests } from '../../services/startDraft';
+import { resetFrameHapticForTests } from '../../lib/frameHaptic';
 
 /**
  * LT-388 — a business with no site yet builds it with the signup wizard,
@@ -30,6 +31,8 @@ vi.mock('../../store/slices/webConfigSlice', () => ({
 }));
 const dispatchMock = vi.hoisted(() => vi.fn());
 vi.mock('../../hooks/useAppDispatch', () => ({ useAppDispatch: () => dispatchMock }));
+const lightTickMock = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/haptics', () => ({ lightTick: lightTickMock, impact: vi.fn() }));
 
 const frame = () => screen.getByTitle('siteBuilder.frameTitle') as HTMLIFrameElement;
 const fromFrame = (data: unknown, origin = globals.registerOrigin, source: Window | null = frame().contentWindow) =>
@@ -109,6 +112,19 @@ describe('SiteBuilder', () => {
     await fromFrame({ type: 'LT_BUILDER_DONE', webConfigId: 'wc-1' }, 'https://evil.example');
     expect(builderPass).not.toHaveBeenCalled();
     expect(auth.refreshUser).not.toHaveBeenCalled();
+  });
+
+  // LT-755: the quick suggestions' scroll tick, from the frame only.
+  it("answers the frame's LT_HAPTIC tick with a light tick, from the frame on the register's origin only", async () => {
+    lightTickMock.mockReset();
+    resetFrameHapticForTests();
+    render(<SiteBuilder />);
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' }, 'https://evil.example');
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' }, globals.registerOrigin, window);
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'buzz' });
+    expect(lightTickMock).not.toHaveBeenCalled();
+    await fromFrame({ type: 'LT_HAPTIC', kind: 'tick' });
+    expect(lightTickMock).toHaveBeenCalledTimes(1);
   });
 
   it('reloads the account once the site is saved, so the editor opens on it', async () => {

@@ -5,6 +5,7 @@ import { useAppDispatch } from '../hooks/useAppDispatch';
 import { fetchWebConfig } from '../store/slices/webConfigSlice';
 import { builderPass } from '../services/authApi';
 import globals from '../services/globals';
+import { answerFrameHaptic } from '../lib/frameHaptic';
 import { useVirtualKeyboard } from '../hooks/useVirtualKeyboard';
 import LightyIcon from '../components/lighty/LightyIcon';
 import { useNavigate } from 'react-router-dom';
@@ -75,6 +76,8 @@ const SiteBuilder: React.FC = () => {
     const onMessage = (event: MessageEvent) => {
       const frame = frameRef.current?.contentWindow;
       if (!frame || event.source !== frame || event.origin !== globals.registerOrigin) return;
+      // LT-755: the quick suggestions' scroll tick, played by the app.
+      answerFrameHaptic(event.data);
       const data = event.data as { type?: unknown; webConfigId?: unknown } | null;
 
       if (data?.type === 'LT_BUILDER_NEED_PASS') {
