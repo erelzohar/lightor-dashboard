@@ -209,8 +209,8 @@ export const HERO_BACKGROUND_NAMES: Named = {
   metal: { he: 'מתכת נוזלית', en: 'Liquid metal' },
   // LT-758: the lines flowing behind the words, and the four still patterns.
   paths: { he: 'קווים זורמים', en: 'Flowing lines' },
-  dots: { he: 'נקודות', en: 'Dots' },
-  grid: { he: 'רשת', en: 'Grid' },
+  dots: { he: 'נקודות עדינות', en: 'Soft dots' },
+  grid: { he: 'משבצות', en: 'Squares' },
   glow: { he: 'הילה', en: 'Glow' },
   diagonal: { he: 'פסים', en: 'Stripes' },
 };

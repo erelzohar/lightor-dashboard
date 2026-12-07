@@ -145,11 +145,11 @@ describe('the section panel on the free plan', () => {
     await settled();
     const group = screen.getByRole('radiogroup', { name: 'siteEditor.section.heroBackground' });
     expect(within(group).getByRole('radio', { name: 'Flowing lines' }).querySelector('[data-testid="paid-mark"]')).not.toBeNull();
-    expect(within(group).getByRole('radio', { name: 'Dots' }).querySelector('[data-testid="paid-mark"]')).toBeNull();
+    expect(within(group).getByRole('radio', { name: 'Soft dots' }).querySelector('[data-testid="paid-mark"]')).toBeNull();
     fireEvent.click(within(group).getByRole('radio', { name: 'Flowing lines' }));
     expect(onUpdate).not.toHaveBeenCalled();
     expect(screen.getByTestId('paid-note')).toBeTruthy();
-    fireEvent.click(within(group).getByRole('radio', { name: 'Grid' }));
+    fireEvent.click(within(group).getByRole('radio', { name: 'Squares' }));
     expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate.mock.calls[0][0].design.decor).toBe('grid');
     // A Vanta background chosen after a pattern clears the pattern.
