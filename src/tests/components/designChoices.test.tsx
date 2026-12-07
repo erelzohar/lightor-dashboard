@@ -3,13 +3,16 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import DesignChoices, { designPicture, movesByItself, pictureGroup } from '../../components/siteEditor/DesignChoices';
-import { HERO_BACKGROUNDS, PRODUCTS_PAGE_LAYOUTS, PRODUCT_CARDS, PRODUCT_PAGE_LAYOUTS, SECTIONS, BLOG_PAGE_LAYOUTS, POST_PAGE_LAYOUTS } from '../../utils/editorOptions';
+import PagePanel from '../../components/siteEditor/PagePanel';
+import { FONTS, HERO_BACKGROUNDS, PRODUCTS_PAGE_LAYOUTS, PRODUCT_CARDS, PRODUCT_PAGE_LAYOUTS, SECTIONS, BLOG_PAGE_LAYOUTS, POST_PAGE_LAYOUTS } from '../../utils/editorOptions';
 import Select from '../../components/ui/Select';
 import { ButtonSample, CardSample, CornerSample, FontSample, ThemeSample, useSampleFonts } from '../../components/siteEditor/ThemeSamples';
 import { optionOf } from '../helpers/dropdown';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'he' } }) }));
 vi.mock('../../services/entitlementsApi', () => ({ fetchMyEntitlements: vi.fn(async () => null) }));
+vi.mock('../../components/siteEditor/SiteChat', () => ({ default: (): null => null }));
+vi.mock('../../services/aiApi', () => ({ aiService: { restyle: vi.fn() } }));
 
 /**
  * LT-595 (Erel): every design the editor offers shows a picture of itself,
@@ -120,5 +123,28 @@ describe('a picture of every design (LT-595)', () => {
     const href = (links[0] as HTMLLinkElement).href;
     expect(href).toContain('family=Frank+Ruhl+Libre');
     expect(href).toContain('text=');
+  });
+});
+
+/** LT-755 (Erel 2026-12-07): Space Mono is no longer offered; a site saved with it shows the faces the site draws instead. */
+describe('Space Mono retired (LT-755)', () => {
+  it('is not offered, in the list or in the samples', () => {
+    expect(Object.keys(FONTS)).not.toContain('spacemono');
+    const { container } = render(<><FontSample font="spacemono" rtl /><FontSample font="spacemono" rtl={false} /></>);
+    expect(container.querySelector('[data-sample]')).toBeNull();
+  });
+
+  it('a site saved with it shows Archivo for the headings and Inter for the body, and keeps its value until the owner picks', () => {
+    const onUpdate = vi.fn();
+    const config = { defaultLanguage: 'he', design: { headingFont: 'spacemono', bodyFont: 'spacemono' } };
+    render(<PagePanel config={config} onUpdate={onUpdate} />);
+    const heading = screen.getByLabelText('siteEditor.theme.headingFont');
+    const body = screen.getByLabelText('siteEditor.theme.bodyFont');
+    expect(heading).toHaveTextContent('Archivo');
+    expect(body).toHaveTextContent('Inter');
+    expect(() => optionOf(heading, 'spacemono')).toThrow();
+    expect(onUpdate).not.toHaveBeenCalled();
+    fireEvent.click(optionOf(heading, 'playfair'));
+    expect(onUpdate).toHaveBeenCalledWith({ defaultLanguage: 'he', design: { headingFont: 'playfair', bodyFont: 'spacemono' } });
   });
 });

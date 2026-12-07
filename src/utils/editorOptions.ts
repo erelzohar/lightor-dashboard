@@ -103,8 +103,19 @@ export const FONTS: Named = {
   secularone: { he: 'Secular One', en: 'Secular One' },
   varela: { he: 'Varela Round', en: 'Varela Round' },
   sora: { he: 'Sora', en: 'Sora' },
-  spacemono: { he: 'Space Mono', en: 'Space Mono' },
 };
+
+/**
+ * LT-755 (Erel 2026-12-07): fonts the editor no longer offers. Space Mono drew
+ * Hebrew as a wide-spaced typewriter face. A site saved with one is drawn by
+ * the site in these faces (lightor-front), so the editor shows the same, and
+ * the saved value stays until the owner picks another font.
+ */
+export const RETIRED_FONTS: Readonly<Record<string, { heading: string; body: string }>> = {
+  spacemono: { heading: 'archivo', body: 'inter' },
+};
+export const shownFont = (value: string | undefined, role: 'heading' | 'body'): string | undefined =>
+  value && RETIRED_FONTS[value] ? RETIRED_FONTS[value][role] : value;
 
 export const BUTTON_STYLES: Named = {
   solid: { he: 'מלא', en: 'Solid' },

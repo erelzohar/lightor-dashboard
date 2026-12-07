@@ -5,7 +5,7 @@ import ColorPicker from '../ui/ColorPicker';
 import Select from '../ui/Select';
 import { fetchMyEntitlements } from '../../services/entitlementsApi';
 import { getAt, setAt } from '../../utils/editorPaths';
-import { CARD_STYLES, FONTS, PRESETS, RADII, THEMES, optionLabel } from '../../utils/editorOptions';
+import { CARD_STYLES, FONTS, PRESETS, RADII, THEMES, optionLabel, shownFont } from '../../utils/editorOptions';
 import SiteChat from './SiteChat';
 import { aiService } from '../../services/aiApi';
 import { STYLES, stylePicture, withLook } from '../../lib/styles';
@@ -114,11 +114,12 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
   };
 
   // LT-595: each choice with a small sample beside its name, as the site draws it.
-  const select = (key: string, names: Record<string, { he: string; en: string }>, label: string, sample?: (value: string) => React.ReactNode) => (
+  // LT-755: `shown` maps a stored value the list no longer offers to the one the site draws.
+  const select = (key: string, names: Record<string, { he: string; en: string }>, label: string, sample?: (value: string) => React.ReactNode, shown?: (value: string | undefined) => string | undefined) => (
     <Select
       id={`site-theme-${key}`}
       label={label}
-      value={design[key] ?? ''}
+      value={(shown ? shown(design[key]) : design[key]) ?? ''}
       onChange={(e) => setToken(key, e.target.value)}
       options={[
         { value: '', label: t('siteEditor.theme.byStyle') },
@@ -163,8 +164,8 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {select('headingFont', FONTS, t('siteEditor.theme.headingFont'), (v) => <FontSample font={v} rtl={siteRtl} />)}
-        {select('bodyFont', FONTS, t('siteEditor.theme.bodyFont'), (v) => <FontSample font={v} rtl={siteRtl} body />)}
+        {select('headingFont', FONTS, t('siteEditor.theme.headingFont'), (v) => <FontSample font={v} rtl={siteRtl} />, (v) => shownFont(v, 'heading'))}
+        {select('bodyFont', FONTS, t('siteEditor.theme.bodyFont'), (v) => <FontSample font={v} rtl={siteRtl} body />, (v) => shownFont(v, 'body'))}
         <ButtonStyleSelect id="site-theme-buttonStyle" label={t('siteEditor.theme.buttons')} value={design.buttonStyle ?? ''} color={primary} onChange={(v) => setToken('buttonStyle', v)} />
         {select('borderRadius', RADII, t('siteEditor.theme.corners'), (v) => <CornerSample radius={v} />)}
         {select('cardStyle', CARD_STYLES, t('siteEditor.theme.cards'), (v) => <CardSample card={v} />)}

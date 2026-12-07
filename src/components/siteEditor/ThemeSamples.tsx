@@ -22,7 +22,6 @@ const LATIN: Record<string, string> = {
   secularone: "'Secular One', sans-serif",
   varela: "'Varela Round', sans-serif",
   sora: "'Sora', sans-serif",
-  spacemono: "'Space Mono', monospace",
 };
 const HEBREW_HEADING: Record<string, string> = {
   inter: "'Heebo', 'Rubik', sans-serif",
@@ -37,7 +36,6 @@ const HEBREW_HEADING: Record<string, string> = {
   secularone: "'Secular One', 'Rubik', sans-serif",
   varela: "'Varela Round', 'Rubik', sans-serif",
   sora: "'Alef', 'Rubik', sans-serif",
-  spacemono: "'Cousine', 'Rubik', monospace",
 };
 /** Secular One and Karantina are display faces: a Hebrew body in those families is Heebo. */
 const HEBREW_BODY: Record<string, string> = { ...HEBREW_HEADING, anton: "'Heebo', 'Rubik', sans-serif", secularone: "'Heebo', 'Rubik', sans-serif" };
@@ -45,8 +43,8 @@ const HEBREW_BODY: Record<string, string> = { ...HEBREW_HEADING, anton: "'Heebo'
 const SAMPLE = { rtl: 'אבגד', ltr: 'Abcd' };
 const FAMILIES = [
   'Inter', 'Raleway', 'Playfair Display', 'Montserrat', 'Poppins', 'Anton', 'Archivo', 'Cormorant Garamond', 'Bellefair',
-  'Secular One', 'Varela Round', 'Sora', 'Space Mono', 'Heebo', 'Frank Ruhl Libre', 'Miriam Libre', 'Rubik', 'Karantina',
-  'IBM Plex Sans Hebrew', 'David Libre', 'Alef', 'Cousine',
+  'Secular One', 'Varela Round', 'Sora', 'Heebo', 'Frank Ruhl Libre', 'Miriam Libre', 'Rubik', 'Karantina',
+  'IBM Plex Sans Hebrew', 'David Libre', 'Alef',
 ];
 const FONTS_LINK_ID = 'lt-font-samples';
 
