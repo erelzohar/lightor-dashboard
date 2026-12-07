@@ -5,7 +5,7 @@ import { canOfferPurchases } from '../../lib/platform';
 import { BUTTON_STYLES, FREE_DEFAULTS, isPaidDesign, optionLabel } from '../../utils/editorOptions';
 import { vocabLang } from './labels';
 import { ButtonSample } from './ThemeSamples';
-import { PaidMark, PaidNote, usePaidDesignsHeld } from './MotionPlan';
+import { PaidMark, PaidNote } from './MotionPlan';
 
 interface ButtonStyleSelectProps {
   id: string;
@@ -14,6 +14,11 @@ interface ButtonStyleSelectProps {
   value: string;
   /** The site's main colour, for the samples. */
   color: string;
+  /**
+   * The plan is without the paid designs (the free one): the running light and the rings show as the solid
+   * button there. The panel that holds the list already asks for the plan (no second request).
+   */
+  held: boolean;
   onChange: (value: string) => void;
 }
 
@@ -26,10 +31,9 @@ interface ButtonStyleSelectProps {
  * one, and picking one of them changes nothing but shows where it is; in the
  * app (nothing is sold there, LT-130) that plan is not offered them.
  */
-const ButtonStyleSelect = ({ id, label, value, color, onChange }: ButtonStyleSelectProps) => {
+const ButtonStyleSelect = ({ id, label, value, color, held, onChange }: ButtonStyleSelectProps) => {
   const { t, i18n } = useTranslation();
   const lang = vocabLang(i18n.language);
-  const held = usePaidDesignsHeld();
   const sells = canOfferPurchases();
   const [asked, setAsked] = useState(false);
   const paid = (v: string) => isPaidDesign('button', v);

@@ -36,6 +36,8 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
   const lang = vocabLang(i18n.language);
   const design = (getAt(config, 'design') ?? {}) as Record<string, string | undefined>;
   const [usage, setUsage] = useState<number | null>(null);
+  // LT-758 (round 3): a plan without the paid designs (the free one): the button list's moving two show as solid.
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -44,6 +46,7 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
       const limit = e?.limits?.aiTokensPerMonth;
       const used = e?.usage?.aiTokensThisMonth;
       if (alive && limit && typeof used === 'number') setUsage(Math.min(100, Math.round((used / limit) * 100)));
+      if (alive && e?.limits?.motionDesigns === false) setHeld(true);
     });
     return () => { alive = false; };
   }, []);
@@ -166,7 +169,7 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
       <div className="grid grid-cols-2 gap-3">
         {select('headingFont', FONTS, t('siteEditor.theme.headingFont'), (v) => <FontSample font={v} rtl={siteRtl} />, (v) => shownFont(v, 'heading'))}
         {select('bodyFont', FONTS, t('siteEditor.theme.bodyFont'), (v) => <FontSample font={v} rtl={siteRtl} body />, (v) => shownFont(v, 'body'))}
-        <ButtonStyleSelect id="site-theme-buttonStyle" label={t('siteEditor.theme.buttons')} value={design.buttonStyle ?? ''} color={primary} onChange={(v) => setToken('buttonStyle', v)} />
+        <ButtonStyleSelect id="site-theme-buttonStyle" label={t('siteEditor.theme.buttons')} value={design.buttonStyle ?? ''} color={primary} held={held} onChange={(v) => setToken('buttonStyle', v)} />
         {select('borderRadius', RADII, t('siteEditor.theme.corners'), (v) => <CornerSample radius={v} />)}
         {select('cardStyle', CARD_STYLES, t('siteEditor.theme.cards'), (v) => <CardSample card={v} />)}
         {select('defaultTheme', THEMES, t('siteEditor.theme.mode'), (v) => <ThemeSample mode={v} />)}

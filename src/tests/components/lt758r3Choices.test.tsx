@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ButtonStyleSelect from '../../components/siteEditor/ButtonStyleSelect';
+import PagePanel from '../../components/siteEditor/PagePanel';
 import SectionPanel from '../../components/siteEditor/SectionPanel';
 import { ButtonSample } from '../../components/siteEditor/ThemeSamples';
 import { movesByItself } from '../../components/siteEditor/DesignChoices';
@@ -16,10 +17,11 @@ import { choose, optionOf } from '../helpers/dropdown';
  * "Shining notice" (paid), each a picture.
  */
 
-const { t, plan, app } = vi.hoisted(() => ({
+const { t, plan, app, asked } = vi.hoisted(() => ({
   t: (k: string) => k,
   plan: { motionDesigns: true as boolean | undefined },
   app: { native: false },
+  asked: { count: 0 },
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t, i18n: { language: 'en' } }),
@@ -28,13 +30,19 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../contexts/ThemeContext', () => ({ useTheme: () => ({ language: 'en', direction: 'ltr', isDarkMode: false }) }));
 vi.mock('../../contexts/LeaveGuardContext', () => ({ useLeaveGuard: () => ({ guardLinkClick: vi.fn() }) }));
 vi.mock('../../services/entitlementsApi', () => ({
-  fetchMyEntitlements: () => Promise.resolve({ plan: 'free', limits: { motionDesigns: plan.motionDesigns }, usage: {} }),
+  fetchMyEntitlements: () => {
+    asked.count += 1;
+    return Promise.resolve({ plan: 'free', limits: { motionDesigns: plan.motionDesigns }, usage: {} });
+  },
 }));
+vi.mock('../../components/siteEditor/SiteChat', () => ({ default: (): null => null }));
+vi.mock('../../services/aiApi', () => ({ aiService: { restyle: vi.fn() } }));
 vi.mock('../../lib/platform', async (orig) => ({ ...(await orig<typeof import('../../lib/platform')>()), canOfferPurchases: () => !app.native }));
 
 beforeEach(() => {
   plan.motionDesigns = true;
   app.native = false;
+  asked.count = 0;
 });
 
 // The plan arrives a moment after the list draws.
@@ -67,8 +75,7 @@ describe("the main button's new looks", () => {
 
   it('a plan with them: crowned in the list, and a pick goes on the site', async () => {
     const onChange = vi.fn();
-    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" onChange={onChange} />);
-    await settled();
+    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held={false} onChange={onChange} />);
     const trigger = screen.getByLabelText('Buttons');
     expect(optionOf(trigger, 'shimmer').querySelector('[data-testid="paid-mark"]')).not.toBeNull();
     expect(optionOf(trigger, 'pulse').querySelector('[data-testid="paid-mark"]')).not.toBeNull();
@@ -79,10 +86,8 @@ describe("the main button's new looks", () => {
   });
 
   it('the free plan: the box names the solid button the site draws, a paid pick only says where it is, the arrow goes on', async () => {
-    plan.motionDesigns = false;
     const onChange = vi.fn();
-    render(<MemoryRouter><ButtonStyleSelect id="b" label="Buttons" value="pulse" color="#a0522d" onChange={onChange} /></MemoryRouter>);
-    await settled();
+    render(<MemoryRouter><ButtonStyleSelect id="b" label="Buttons" value="pulse" color="#a0522d" held onChange={onChange} /></MemoryRouter>);
     const trigger = screen.getByLabelText('Buttons');
     expect(trigger).toHaveTextContent('Solid');
     choose(trigger, 'shimmer');
@@ -93,11 +98,17 @@ describe("the main button's new looks", () => {
     expect(screen.queryByTestId('paid-note')).toBeNull();
   });
 
-  it('in the app, the free plan is not offered them at all', async () => {
+  it("the design tab reads the plan it already asks for (no second request): on the free plan a stored running light is the solid button", async () => {
     plan.motionDesigns = false;
-    app.native = true;
-    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" onChange={vi.fn()} />);
+    render(<MemoryRouter><PagePanel config={{ defaultLanguage: 'he', design: { buttonStyle: 'shimmer' } }} onUpdate={vi.fn()} /></MemoryRouter>);
     await settled();
+    expect(screen.getByLabelText('siteEditor.theme.buttons')).toHaveTextContent('Solid');
+    expect(asked.count).toBe(1);
+  });
+
+  it('in the app, the free plan is not offered them at all', async () => {
+    app.native = true;
+    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held onChange={vi.fn()} />);
     const trigger = screen.getByLabelText('Buttons');
     expect(() => optionOf(trigger, 'shimmer')).toThrow();
     expect(() => optionOf(trigger, 'pulse')).toThrow();

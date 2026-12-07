@@ -572,6 +572,7 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
             label={t('siteEditor.text.buttonDesign')}
             value={String(getAt(draft.value, 'design.buttonStyle') ?? '')}
             color={String(getAt(draft.value, 'pallete.colorPrimary') ?? '#7c3aed')}
+            held={!paidDesigns}
             onChange={(v) => setField('design.buttonStyle', v || undefined)}
           />
         )}
