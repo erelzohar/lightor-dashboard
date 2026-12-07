@@ -5,7 +5,7 @@ import { CheckCheck, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { PLAN_NAMES, type PaidPlan, type UpgradePlan } from '../../services/paddleApi';
-import type { PLAN_ROWS } from '../account/PlanCompare';
+import { PLAN_ROW_HAS, type PLAN_ROWS } from '../account/PlanCompare';
 import { VerticalCutReveal } from './vertical-cut-reveal';
 
 /**
@@ -210,11 +210,11 @@ const PricingSection: React.FC<PricingSectionProps> = ({
             <h4 className="mb-2 text-sm font-medium">{t('billing.pricing.includes')}</h4>
             <ul className="space-y-2">
               {rows.map((row) => {
-                // A row the free plan does not have reads as such at a glance.
-                const missing = column === 'free' && (row === 'siteLighty' || row === 'domain' || row === 'badge');
-                const Icon = missing ? Minus : CheckCheck;
+                // A row the plan does not have reads as such at a glance (LT-755: from PLAN_ROW_HAS only).
+                const has = PLAN_ROW_HAS[row][column];
+                const Icon = has ? CheckCheck : Minus;
                 return (
-                  <li key={row} className="flex items-start gap-2 text-sm">
+                  <li key={row} className="flex items-start gap-2 text-sm" data-has={has ? 'true' : 'false'}>
                     <span
                       className={cn(
                         'mt-0.5 grid h-5 w-5 shrink-0 place-content-center rounded-full',

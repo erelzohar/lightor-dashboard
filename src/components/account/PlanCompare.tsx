@@ -35,6 +35,33 @@ export const PLAN_ROWS = [
 
 type PlanColumn = 'free' | PaidPlan;
 
+/**
+ * LT-755 (Erel 2026-12-07): whether each plan has what a row names, the one
+ * source of the plan cards' icon (a check when it has it, a minus when it
+ * lacks it). A row worded as an absence ("בלי בלוג באתר") is `false`; the
+ * "built with Lightor" badge shown on the free plan's site is a limitation,
+ * so `false` there, and its absence on the paid plans a gain, so `true`.
+ * The type keeps every row here; `planRowHas.test.ts` matches it to the texts.
+ */
+export const PLAN_ROW_HAS: Record<(typeof PLAN_ROWS)[number], Record<PlanColumn, boolean>> = {
+  bookings: { free: true, plus: true, pro: true },
+  inquiries: { free: true, plus: true, pro: true },
+  services: { free: true, plus: true, pro: true },
+  products: { free: true, plus: true, pro: true },
+  blog: { free: false, plus: false, pro: true },
+  domain: { free: false, plus: true, pro: true },
+  texts: { free: true, plus: true, pro: true },
+  siteLighty: { free: false, plus: true, pro: true },
+  rebuilds: { free: true, plus: true, pro: true },
+  pictures: { free: true, plus: true, pro: true },
+  editing: { free: true, plus: true, pro: true },
+  aiModel: { free: true, plus: true, pro: true },
+  insights: { free: false, plus: true, pro: true },
+  history: { free: true, plus: true, pro: true },
+  badge: { free: false, plus: true, pro: true },
+  support: { free: true, plus: true, pro: true },
+};
+
 interface PlanCompareProps {
   mode: 'compare' | 'includes';
   /** The subscriber's plan, for `includes`. */
