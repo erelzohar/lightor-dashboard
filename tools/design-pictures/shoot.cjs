@@ -41,7 +41,8 @@ const designs = () => {
       const key = `${group}-${value}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const kind = group === 'hero' ? 'hero' : group === 'navbar' ? 'navbar' : group === 'about' ? 'legacy' : 'section';
+      // LT-758 (round 3): the notice line is a thin strip: shot round its words, at the page's top.
+      const kind = group === 'hero' ? 'hero' : group === 'navbar' ? 'navbar' : group === 'about' ? 'legacy' : group === 'announcement' ? 'notice' : 'section';
       list.push({ key, group, value, kind, moving: paid(group, value) || paid(section, value) });
     }
   }
@@ -73,6 +74,9 @@ const configOf = (lang, d) => {
     case 'headline':
       // The words first (text-first): the title and its line stand high on the screen, whole in the crop.
       return site(lang, { navbar: false, design: { headlineMotion: d.value }, blocks: [block(lang, 'hero', 'text-first'), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid'), block(lang, 'contact', 'split')] });
+    case 'notice':
+      // Between two sections, so the picture centres on it with the page round it.
+      return site(lang, { navbar: false, blocks: [block(lang, 'intro', 'plain'), block(lang, 'announcement', d.value), block(lang, 'gallery', 'grid')] });
     case 'herobg': {
       const decor = O.DECOR_BACKGROUNDS.includes(d.value);
       return site(lang, { bgType: decor ? 'fog' : d.value, design: { decor: decor ? d.value : 'none' }, blocks: [block(lang, 'hero', 'centered'), block(lang, 'intro', 'plain'), block(lang, 'gallery', 'grid')] });
@@ -168,6 +172,38 @@ const wordsCrop = async (h) => {
   return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
 };
 
+/** LT-758 (round 3): the notice line's words (its strip, else its pill), grown to 16:10 within the viewport. */
+const noticeCrop = async (h) => {
+  const r = await h.frame.evaluate(() => {
+    // The shining notice's pill, else the plain strip's words themselves (its line runs the page's width).
+    const pill = document.querySelector('[data-testid="announcement-shine"] .inline-flex');
+    const words = document.querySelector('main section.bg-light-text p');
+    let b = null;
+    if (pill) b = pill.getBoundingClientRect();
+    else if (words) {
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      b = range.getBoundingClientRect();
+    }
+    if (!b || !b.width) return null;
+    return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom };
+  });
+  if (!r) return null;
+  const pad = 36;
+  let w = Math.max(r.x1 - r.x0 + 2 * pad, (r.y1 - r.y0 + 2 * pad) * 1.6);
+  w = Math.min(w, W);
+  const hh = w / 1.6;
+  let x = (r.x0 + r.x1) / 2 - w / 2, y = (r.y0 + r.y1) / 2 - hh / 2;
+  x = Math.max(0, Math.min(W - w, x)); y = Math.max(0, Math.min(H - hh, y));
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
+};
+
+/** LT-758 (round 3): the notice line in the middle of the screen (it stands under the introduction). */
+const toNotice = (h) => h.frame.evaluate(() => {
+  const el = document.querySelector('[data-testid="announcement-shine"], main section.bg-light-text');
+  if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2 + el.offsetHeight / 2), behavior: 'instant' });
+});
+
 const EXTRA_WAIT = { 'contact-bubbles': 9000 };
 
 const SCROLL_HEROES = ['parallax', 'expand'];
@@ -198,7 +234,8 @@ const ACTS = {
   'hero-floating': [{ at: 0, run: sweep(1180, 640) }, { at: 1500, run: sweep(100, 160) }, { at: 3000, run: sweep(640, 400) }],
 };
 /** LT-758: filmed in real time for longer (the rotating line: two turns). */
-const LONG = { 'headline-rotate': 5600 };
+// LT-758 (round 3): the notice's shine sweeps once every 5.6 s: one whole turn.
+const LONG = { 'headline-rotate': 5600, 'announcement-shine': 5600 };
 /** Time-lapses: how long to film for the usual number of frames. */
 // LT-758: the flowing lines drift over 20 to 35 s: filmed over 12 s; the floating pictures' loop as long as its sweep.
 const LAPSE = { 'hero-mesh': 9600, 'herobg-paths': 12000, 'hero-floating': 4400 };
@@ -295,8 +332,13 @@ const shootOne = async (h, lang, d, out) => {
   }
   if (d.kind === 'card') meta.crop = await cardCrop(h, d.value);
   if (d.kind === 'headline') meta.crop = await wordsCrop(h);
+  if (d.kind === 'notice') {
+    await toNotice(h);
+    await h.page.waitForTimeout(700);
+    meta.crop = await noticeCrop(h);
+  }
   // What the picture is made of: the page's first screen, the section (up to SECTION_MAX), or the cards.
-  meta.clip = (d.kind === 'card' || d.kind === 'headline') && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
+  meta.clip = (d.kind === 'card' || d.kind === 'headline' || d.kind === 'notice') && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
     : tall(d) ? { x: 0, y: 0, width: W, height: Math.max(1, Math.min(meta.height || H, SECTION_MAX)) }
     : { x: 0, y: 0, width: W, height: H };
   // LT-744: the pinned screen whole (its cards stand in its middle).

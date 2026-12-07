@@ -16,7 +16,7 @@ RAW = os.environ.get('RAW_DIR') or os.path.join(tempfile.gettempdir(), 'lightor-
 OUT = os.environ.get('OUT_DIR') or os.path.join(ROOT, '..', '..', 'public', 'designs')
 W, H = 1280, 800
 TW, TH = 336, 210
-PAGE_TOPS = {'hero', 'navbar', 'herobg', 'productsPage', 'productPage', 'blogPage', 'postPage', 'headline'}
+PAGE_TOPS = {'hero', 'navbar', 'herobg', 'productsPage', 'productPage', 'blogPage', 'postPage', 'headline', 'notice'}
 STATIC_Q = 82
 
 

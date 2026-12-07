@@ -53,6 +53,8 @@ const COPY = {
     footer: 'חומר וזמן • סטודיו לקרמיקה בירושלים',
     address: { state: 'ישראל', city: 'ירושלים', street: 'הנביאים 34' },
     manifesto: 'כל כלי נוצר פעם אחת, בידיים',
+    // LT-758 (round 3): the notice line's words (its two looks' pictures).
+    announcement: 'חדש: ערב גלזורות פתוח בכל יום חמישי',
     process: [
       { title: 'בוחרים כלי', text: 'מעיינים בכלים באתר ובוחרים את מה שאהבתם.' },
       { title: 'משאירים פנייה', text: 'שולחים את הבחירה ופרטי קשר בטופס.' },
@@ -104,6 +106,7 @@ const COPY = {
     footer: 'Clay & Time • A pottery studio in Jerusalem',
     address: { state: 'Israel', city: 'Jerusalem', street: '34 HaNevi\'im St' },
     manifesto: 'Every piece is made once, by hand',
+    announcement: 'New: an open glazing evening every Thursday',
     process: [
       { title: 'Pick a piece', text: 'Browse the pieces on the site and choose what you like.' },
       { title: 'Leave a request', text: 'Send your choice and your details in the form.' },
@@ -228,6 +231,7 @@ exports.props = (lang, type) => {
   const t = COPY[lang];
   if (type === 'hero') return { items: t.stats };
   if (type === 'manifesto') return { text: t.manifesto };
+  if (type === 'announcement') return { text: t.announcement };
   if (type === 'process') return { title: t.processTitle, steps: t.process };
   if (type === 'stats') return { items: t.stats };
   return undefined;

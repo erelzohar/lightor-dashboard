@@ -26,6 +26,11 @@ const OWN_NAMES: Record<string, Named> = {
   products: { wall: { he: 'קיר מדפים', en: 'Wall of shelves' } },
   // LT-758: the site's own pictures floating at three depths round the words ('floating' is also the navbar's "צף").
   hero: { floating: { he: 'תמונות מרחפות', en: 'Floating pictures' } },
+  // LT-758 (round 3): the notice line as it always was, and with a shine sweeping across its words (Erel's pick).
+  announcement: {
+    plain: { he: 'פס מודגש', en: 'Bold strip' },
+    shine: { he: 'הודעה עם ברק', en: 'Shining notice' },
+  },
   // LT-610: the blog's section on the home page (Erel's pastes).
   blog: {
     latest: { he: 'הפוסטים האחרונים', en: 'Latest posts' },
@@ -222,13 +227,14 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   productPage: ['stage'],
   // LT-744: the footer the page slides up off, its glow and strip moving by themselves.
   footer: ['curtain'],
-  // LT-758 (round 3): the main button (not a section: the design's buttonStyle) with a light running
-  // round its edge or rings swelling out of it.
+  // LT-758 (round 3): the notice whose words a shine sweeps across; the main button (not a section: the
+  // design's buttonStyle) with a light running round its edge or rings swelling out of it.
+  announcement: ['shine'],
   button: ['shimmer', 'pulse'],
 };
 // LT-758: the lines that flow by themselves (the still patterns are on every plan).
 export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths'];
-export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', button: 'solid' };
+export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', announcement: 'plain', button: 'solid' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
 
@@ -422,7 +428,8 @@ export const SECTIONS: Record<string, SectionDef> = {
   'booking-band': { label: { he: 'רצועת הזמנה', en: 'Booking band' } },
   bookingBand: { label: { he: 'רצועת הזמנה', en: 'Booking band' }, variants: ['plain', 'chips', 'poster', 'slant', 'quiet', 'card', 'ticket', 'split'] },
   ticker: { label: { he: 'רצועת שירותים', en: 'Services strip' } },
-  announcement: { label: { he: 'הודעה', en: 'Announcement' } },
+  // LT-758 (round 3): its first look, the strip as it always was, and the shining notice (paid).
+  announcement: { label: { he: 'הודעה', en: 'Announcement' }, variants: ['plain', 'shine'] },
   manifesto: { label: { he: 'הצהרה', en: 'Statement' }, variants: ['display', 'ruled', 'outline', 'marker', 'soft'] },
   stats: { label: { he: 'מספרים', en: 'Numbers' } },
   pullQuote: { label: { he: 'ציטוט', en: 'Quote' } },
@@ -477,7 +484,7 @@ export const BLOCK_TOKEN: Record<string, string> = {
 };
 
 /** The look the site draws for a block with no look of its own and no token to go by. */
-export const DEFAULT_VARIANT: Record<string, string> = { products: 'well', interlude: 'photo', bookingBand: 'plain', ledger: 'ledger', manifesto: 'display' };
+export const DEFAULT_VARIANT: Record<string, string> = { products: 'well', interlude: 'photo', bookingBand: 'plain', ledger: 'ledger', manifesto: 'display', announcement: 'plain' };
 
 /**
  * LT-573: the look the site draws for a block: its own, else the design's

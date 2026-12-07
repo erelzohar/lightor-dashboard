@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ButtonStyleSelect from '../../components/siteEditor/ButtonStyleSelect';
+import SectionPanel from '../../components/siteEditor/SectionPanel';
 import { ButtonSample } from '../../components/siteEditor/ThemeSamples';
-import { BUTTON_STYLES, FREE_DEFAULTS, PAID_LAYOUTS, isPaidDesign, optionLabel } from '../../utils/editorOptions';
+import { movesByItself } from '../../components/siteEditor/DesignChoices';
+import { BUTTON_STYLES, DEFAULT_VARIANT, FREE_DEFAULTS, PAID_LAYOUTS, SECTIONS, blockLookOf, isPaidDesign, optionLabel, sectionLabel, variantToStore } from '../../utils/editorOptions';
 import { choose, optionOf } from '../helpers/dropdown';
 
 /**
  * LT-758 (round 3, Erel's picks): the main button's three new looks, "חץ שנכנס" /
  * "Arrow in" (free), "ברק" / "Shimmer" and "פועם" / "Pulse" (paid: they move by
- * themselves), each with its sample in the button list.
+ * themselves), each with its sample in the button list; and the notice line's
+ * looks, "פס מודגש" / "Bold strip" (as it always was) and "הודעה עם ברק" /
+ * "Shining notice" (paid), each a picture.
  */
 
 const { t, plan, app } = vi.hoisted(() => ({
@@ -98,5 +102,52 @@ describe("the main button's new looks", () => {
     expect(() => optionOf(trigger, 'shimmer')).toThrow();
     expect(() => optionOf(trigger, 'pulse')).toThrow();
     expect(optionOf(trigger, 'arrow')).toBeInTheDocument();
+  });
+});
+
+describe("the notice line's looks", () => {
+  const site = (variant?: string) => ({ design: {}, blocks: [{ id: 'a1', type: 'announcement', ...(variant ? { variant } : {}), props: { text: 'Open on Friday' } }] });
+  const panel = (config: object, onUpdate = vi.fn()) => {
+    render(<MemoryRouter><SectionPanel config={config} section="a1" sectionType="announcement" fields={[]} onUpdate={onUpdate} onSelectField={vi.fn()} /></MemoryRouter>);
+    return onUpdate;
+  };
+  const layouts = () => screen.getByRole('radiogroup', { name: 'siteEditor.section.layout' });
+  const chip = (name: string) => within(layouts()).getByRole('radio', { name });
+
+  it('are named, the plain strip is its look until picked, the shine is paid and moves in its picture', () => {
+    expect(SECTIONS.announcement.variants).toEqual(['plain', 'shine']);
+    expect(['plain', 'shine'].map((v) => sectionLabel('announcement', v, 'he'))).toEqual(['פס מודגש', 'הודעה עם ברק']);
+    expect(['plain', 'shine'].map((v) => sectionLabel('announcement', v, 'en'))).toEqual(['Bold strip', 'Shining notice']);
+    // Elsewhere 'plain' keeps its own name.
+    expect(sectionLabel('intro', 'plain', 'en')).toBe('Plain');
+    expect(DEFAULT_VARIANT.announcement).toBe('plain');
+    expect(blockLookOf('announcement', undefined, {})).toBe('plain');
+    expect(variantToStore('announcement', 'plain')).toBeUndefined();
+    expect(variantToStore('announcement', 'shine')).toBe('shine');
+    expect(isPaidDesign('announcement', 'shine')).toBe(true);
+    expect(FREE_DEFAULTS.announcement).toBe('plain');
+    expect(movesByItself('announcement', 'shine')).toBe(true);
+    expect(movesByItself('announcement', 'plain')).toBe(false);
+  });
+
+  it("a plan with it: the section's pictures, the plain one lit, a pick stored on the block (the plain one as none)", async () => {
+    const onUpdate = panel(site());
+    await settled();
+    expect(chip('Bold strip')).toHaveAttribute('aria-checked', 'true');
+    expect(chip('Bold strip').querySelector('img')?.getAttribute('src')).toBe('/designs/en/announcement-plain.webp');
+    expect(chip('Shining notice').querySelector('img')?.getAttribute('src')).toBe('/designs/en/announcement-shine.anim.webp');
+    expect(chip('Shining notice').querySelector('[data-testid="paid-mark"]')).not.toBeNull();
+    fireEvent.click(chip('Shining notice'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('shine');
+  });
+
+  it('the free plan: a stored shine is lit as the plain strip the site draws, and tapping it only says where it is', async () => {
+    plan.motionDesigns = false;
+    const onUpdate = panel(site('shine'));
+    await settled();
+    expect(chip('Bold strip')).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(chip('Shining notice'));
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('paid-note')).toBeInTheDocument();
   });
 });
