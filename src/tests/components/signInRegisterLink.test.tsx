@@ -47,4 +47,15 @@ describe('sign-in card "Register here"', () => {
     expect(screen.getByText('login.noAccount', { exact: false })).toBeInTheDocument();
     expect(document.querySelector('a[href*="register.lightor.app"]')).toBeNull();
   });
+
+  // LT-755: the apps' sign-in page asks for no line at all (the welcome screen is the way in).
+  it('is not there when the page asks for no sign-up line', () => {
+    render(
+      <MemoryRouter>
+        <SignInCard onSubmit={async () => {}} onGoogleLogin={() => {}} hideSignupLink />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText('login.noAccount', { exact: false })).toBeNull();
+    expect(screen.queryByText('login.registerHere')).toBeNull();
+  });
 });

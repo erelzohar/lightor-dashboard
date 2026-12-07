@@ -71,6 +71,13 @@ describe('where a signed-out start goes (LT-753)', () => {
     expect(where()).toBe('/login');
   });
 
+  it('in the app, a device that had a session still opens /welcome when asked (the sign-in page links there, LT-755)', () => {
+    markDeviceHadSession();
+    start('/welcome');
+    expect(screen.getByTestId('welcome-page')).toBeInTheDocument();
+    expect(signedOutStart()).toBe('/login');
+  });
+
   it('on the web: the sign-in page, and /welcome itself goes there', () => {
     state.app = false;
     expect(signedOutStart()).toBe('/login');

@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Globe } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { welcomeApplies } from '../lib/welcome';
+import { isAppShell } from '../lib/platform';
 import {
   LANGUAGE_NAMES,
   SUPPORTED_LANGUAGES,
@@ -21,7 +21,9 @@ const CHOOSER_ORDER: SupportedLanguage[] = ['he', 'en', 'es', 'fr', 'ar'];
  * and the two ways on - building a site first (/start, LT-754; it was the
  * signup until then) or signing in (/login).
  * The loading screen's lavender, so Lighty's run fades into the same colour.
- * Anywhere else (the web, a device that had a session) it is the sign-in page.
+ * On the web it is the sign-in page. LT-755: in the app it opens whenever it is
+ * asked for, a device that had a session too (it starts on the sign-in page,
+ * whose back link leads here, the only way to a new account in the apps).
  *
  * LT-755: under the buttons, a quiet language choice. One native <select>
  * dressed as a small "globe, name, chevron" pill: five names in a row do not
@@ -35,7 +37,7 @@ const Welcome: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { auth } = useAuth();
 
-  if (!welcomeApplies()) return <Navigate to="/login" replace />;
+  if (!isAppShell()) return <Navigate to="/login" replace />;
   // As the sign-in page: nothing while the session check runs.
   if (auth.isLoading) return null;
   if (auth.isAuthenticated) return <Navigate to="/" replace />;

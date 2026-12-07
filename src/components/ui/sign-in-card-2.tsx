@@ -35,9 +35,11 @@ interface SignInCardProps {
   onAppleLogin?: () => void;
   isLoading?: boolean;
   error?: string | null;
+  /** LT-755: no "no account? sign up" line (the apps, where the welcome screen is the way to a new account). */
+  hideSignupLink?: boolean;
 }
 
-export function SignInCard({ onSubmit, onGoogleLogin, onFacebookLogin, onAppleLogin, isLoading = false, error, hideRememberMe = false, hideSocial = false }: SignInCardProps) {
+export function SignInCard({ onSubmit, onGoogleLogin, onFacebookLogin, onAppleLogin, isLoading = false, error, hideRememberMe = false, hideSocial = false, hideSignupLink = false }: SignInCardProps) {
   // The beams go round the card once when it opens (LT-433) and not at all
   // when the device asks for less motion (LT-375, iOS Reduce Motion).
   const reduceMotion = useReducedMotion();
@@ -373,35 +375,38 @@ export function SignInCard({ onSubmit, onGoogleLogin, onFacebookLogin, onAppleLo
                   register.lightor.app shows the plans with live prices and
                   checkout, and a link to it is the steering App Store
                   guideline 3.1.1 forbids (LT-233); the app's page frames only
-                  its signup form, with no prices. */}
-              <motion.p
-                className="text-center text-xs text-white/60 mt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                {t('login.noAccount')}{' '}
-                {canOfferPurchases() ? (
-                  <a
-                    href={registerUrl(i18n?.language)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative inline-block group/signup"
-                  >
-                    <span className="relative z-10 text-white group-hover/signup:text-white/70 transition-colors duration-300 font-medium">
-                      {t('login.registerHere')}
-                    </span>
-                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover/signup:w-full transition-all duration-300" />
-                  </a>
-                ) : (
-                  <Link to="/signup" className="relative inline-block group/signup">
-                    <span className="relative z-10 text-white group-hover/signup:text-white/70 transition-colors duration-300 font-medium">
-                      {t('login.registerHere')}
-                    </span>
-                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover/signup:w-full transition-all duration-300" />
-                  </Link>
-                )}
-              </motion.p>
+                  its signup form, with no prices. LT-755: the apps leave it out
+                  altogether, their welcome screen is the way to a new account. */}
+              {!hideSignupLink && (
+                <motion.p
+                  className="text-center text-xs text-white/60 mt-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  {t('login.noAccount')}{' '}
+                  {canOfferPurchases() ? (
+                    <a
+                      href={registerUrl(i18n?.language)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative inline-block group/signup"
+                    >
+                      <span className="relative z-10 text-white group-hover/signup:text-white/70 transition-colors duration-300 font-medium">
+                        {t('login.registerHere')}
+                      </span>
+                      <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover/signup:w-full transition-all duration-300" />
+                    </a>
+                  ) : (
+                    <Link to="/signup" className="relative inline-block group/signup">
+                      <span className="relative z-10 text-white group-hover/signup:text-white/70 transition-colors duration-300 font-medium">
+                        {t('login.registerHere')}
+                      </span>
+                      <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover/signup:w-full transition-all duration-300" />
+                    </Link>
+                  )}
+                </motion.p>
+              )}
             </form>
           </div>
         </div>

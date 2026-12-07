@@ -2,11 +2,10 @@ import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { welcomeApplies } from '../lib/welcome';
 import { useTranslation } from 'react-i18next';
 import FacebookLoginPkg from '@greatsumini/react-facebook-login';
 import { SignInCard } from '../components/ui/sign-in-card-2';
-import { isNativeApp } from '../lib/platform';
+import { isAppShell, isNativeApp } from '../lib/platform';
 import { FACEBOOK_APP_ID, facebookSignInAvailable } from '../lib/facebookSignIn';
 import { useSocialSignIn } from '../hooks/useSocialSignIn';
 import OfflineScreen from '../components/auth/OfflineScreen';
@@ -117,8 +116,10 @@ const Login: React.FC = () => {
             "
           >
             <div className="w-full flex flex-col items-center gap-6">
-              {/* LT-753: in the app, before any sign-in here, the way back to the welcome screen. */}
-              {welcomeApplies() && (
+              {/* LT-753: in the app, the way back to the welcome screen. LT-755: in every
+                  case (a returning device, after signing out too), as the card has no
+                  sign-up line there and the welcome screen is the way to a new account. */}
+              {isAppShell() && (
                 <div className="w-full max-w-sm">
                   <Link
                     to="/welcome"
@@ -155,6 +156,7 @@ const Login: React.FC = () => {
                 // Flip this to `false` to bring the button back; nothing else
                 // needs to change, the whole ID-token path is already wired.
                 hideSocial={isNativeApp() && !NATIVE_GOOGLE_ENABLED}
+                hideSignupLink={isAppShell()}
               />
               <div className="flex gap-6">
                 <a
