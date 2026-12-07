@@ -18,6 +18,15 @@
 export const SUPPORTED_LANGUAGES = ['en', 'he', 'ar', 'fr', 'es'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
+/** Each language in its own words: a language choice reads in the language it selects. */
+export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
+  en: 'English',
+  he: 'עברית',
+  ar: 'العربية',
+  fr: 'Français',
+  es: 'Español',
+};
+
 /** The dashboard's own stored choice (the key i18next's detector always used). */
 export const STORED_LANGUAGE_KEY = 'i18nextLng';
 export const LANGUAGE_COOKIE = 'lt_lang';

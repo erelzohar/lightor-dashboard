@@ -2776,7 +2776,8 @@
     "body": "ספרו ללייטי מה אתם צריכים, והוא יבנה לכם אתר",
     "new_account": "אני חדש, בוא נבנה אתר",
     "have_account": "כבר יש לי חשבון",
-    "back": "חזרה"
+    "back": "חזרה",
+    "language": "שפה"
   },
   "start": {
     "frameTitle": "בניית האתר עם Lighty",
@@ -2792,7 +2793,7 @@
   },
   "siteBuilder": {
     "frameTitle": "בניית האתר עם Lighty",
-    "loading": "טוענים את Lighty..."
+    "loading": "בטעינה..."
   },
   "tour": {
     "next": "הבא",

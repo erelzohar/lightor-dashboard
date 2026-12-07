@@ -2744,7 +2744,8 @@
     "body": "Dites à Lighty ce dont vous avez besoin, et il vous crée un site",
     "new_account": "Je suis nouveau, créons un site",
     "have_account": "J'ai déjà un compte",
-    "back": "Retour"
+    "back": "Retour",
+    "language": "Langue"
   },
   "start": {
     "frameTitle": "Créer votre site avec Lighty",
@@ -2760,7 +2761,7 @@
   },
   "siteBuilder": {
     "frameTitle": "Créez votre site avec Lighty",
-    "loading": "Chargement de Lighty..."
+    "loading": "Chargement..."
   },
   "tour": {
     "next": "Suivant",

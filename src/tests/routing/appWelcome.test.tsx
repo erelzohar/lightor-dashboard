@@ -139,7 +139,7 @@ describe('the welcome screen', () => {
 });
 
 describe('the welcome texts', () => {
-  const KEYS = ['title', 'body', 'new_account', 'have_account', 'back'];
+  const KEYS = ['title', 'body', 'new_account', 'have_account', 'back', 'language'];
   it.each(['he', 'en', 'ar', 'fr', 'es'])('%s has every key, with no em-dash', (lang) => {
     const raw = readFileSync(path.resolve(__dirname, `../../i18n/locales/${lang}.json`), 'utf8').replace(/^\uFEFF/, '');
     const welcome = JSON.parse(raw).welcome as Record<string, string>;

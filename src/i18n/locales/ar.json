@@ -2840,7 +2840,8 @@
     "body": "أخبروا Lighty بما تحتاجونه، وسيبني لكم موقعًا",
     "new_account": "أنا جديد، لنبنِ موقعًا",
     "have_account": "لديّ حساب بالفعل",
-    "back": "رجوع"
+    "back": "رجوع",
+    "language": "اللغة"
   },
   "start": {
     "frameTitle": "بناء موقعكم مع Lighty",
@@ -2856,7 +2857,7 @@
   },
   "siteBuilder": {
     "frameTitle": "أنشئ موقعك مع Lighty",
-    "loading": "جارٍ تحميل Lighty..."
+    "loading": "جارٍ التحميل..."
   },
   "tour": {
     "next": "التالي",

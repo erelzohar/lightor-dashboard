@@ -2712,7 +2712,8 @@
     "body": "Tell Lighty what you need, and he'll build you a website",
     "new_account": "I'm new, let's build a website",
     "have_account": "I already have an account",
-    "back": "Back"
+    "back": "Back",
+    "language": "Language"
   },
   "start": {
     "frameTitle": "Build your website with Lighty",
@@ -2728,7 +2729,7 @@
   },
   "siteBuilder": {
     "frameTitle": "Build your site with Lighty",
-    "loading": "Loading Lighty..."
+    "loading": "Loading..."
   },
   "tour": {
     "next": "Next",

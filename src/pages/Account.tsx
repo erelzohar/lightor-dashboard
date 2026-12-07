@@ -10,7 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { requestPasswordReset, type AuthRequestError } from '../services/authApi';
 import { useTheme } from '../contexts/ThemeContext';
 import i18n, { SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/config';
-import { lightorPageUrl, rememberLanguage } from '../i18n/language';
+import { LANGUAGE_NAMES, lightorPageUrl, rememberLanguage } from '../i18n/language';
 import BillingSection from '../components/account/BillingSection';
 import DangerZoneSection from '../components/account/DangerZoneSection';
 import NotificationsCard from '../components/account/NotificationsCard';
@@ -24,15 +24,6 @@ import { phoneCodeErrorKey, samePhone, sendPhoneCode, verifyPhoneCode } from '..
 import { checkPhone, formatPhoneForDisplay, toE164 } from '../utils/phone';
 import { usePhoneCountries } from '../hooks/usePhoneCountries';
 import AppVersionLine from '../components/app/AppVersionLine';
-
-// Native names — a language selector should read in the language it selects.
-const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
-  en: 'English',
-  he: 'עברית',
-  ar: 'العربية',
-  fr: 'Français',
-  es: 'Español',
-};
 
 const Account: React.FC = () => {
   const { auth, updateUser, updatePassword } = useAuth();
