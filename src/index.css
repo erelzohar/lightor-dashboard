@@ -463,3 +463,16 @@ html[dir="rtl"] body {
 html.lt-bars-native .lt-top-band {
   background: var(--lt-band-dark, #000000);
 }
+
+/* LT-758 (round 3): the button list's samples of the main button's two moving looks (ThemeSamples):
+   a light turning round the edge, rings swelling out. Still under less motion. */
+.lt-sample-turn { transform: translate(-50%, -50%); animation: lt-sample-turn 2.4s linear infinite; }
+@keyframes lt-sample-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.lt-sample-ring { opacity: 0; animation: lt-sample-ring 1.8s ease-out infinite; }
+@keyframes lt-sample-ring {
+  from { transform: scale(1); opacity: 0.5; }
+  to { transform: scale(1.18, 1.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-sample-turn, .lt-sample-ring { animation: none; }
+}

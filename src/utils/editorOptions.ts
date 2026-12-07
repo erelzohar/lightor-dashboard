@@ -127,6 +127,11 @@ export const BUTTON_STYLES: Named = {
   ghost: { he: 'שקוף', en: 'Ghost' },
   // LT-605: festive's raised button whose letters roll and whose lines splash out.
   splash: { he: 'תלת ממד', en: '3D splash' },
+  // LT-758 (round 3, Erel's picks): the colour fills it and an arrow slides in when pointed at (free);
+  // a light running round its edge, and soft rings swelling out of it (both move by themselves: paid).
+  arrow: { he: 'חץ שנכנס', en: 'Arrow in' },
+  shimmer: { he: 'ברק', en: 'Shimmer' },
+  pulse: { he: 'פועם', en: 'Pulse' },
 };
 
 /**
@@ -217,10 +222,13 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
   productPage: ['stage'],
   // LT-744: the footer the page slides up off, its glow and strip moving by themselves.
   footer: ['curtain'],
+  // LT-758 (round 3): the main button (not a section: the design's buttonStyle) with a light running
+  // round its edge or rings swelling out of it.
+  button: ['shimmer', 'pulse'],
 };
 // LT-758: the lines that flow by themselves (the still patterns are on every plan).
 export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths'];
-export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns' };
+export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', button: 'solid' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
 

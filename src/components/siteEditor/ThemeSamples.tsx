@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 /**
  * LT-595 (Erel: a sample of every design): the site-wide choices of the
@@ -71,10 +72,41 @@ export const FontSample: React.FC<{ font: string; rtl: boolean; body?: boolean }
   );
 };
 
+const SAMPLE_BOX = 'relative isolate inline-flex h-5 w-12 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold';
+
 /** A small button in the style, in the site's main colour. */
 export const ButtonSample: React.FC<{ style: string; color: string }> = ({ style, color: raw }) => {
   // A colour the owner picked is #rrggbb; anything else draws in the brand's purple.
   const color = /^#[0-9a-f]{6}$/i.test(raw) ? raw : '#7c3aed';
+  // LT-758 (round 3): the arrow's pill as a mouse first sees it, its dot and the arrow that comes in.
+  if (style === 'arrow') {
+    return (
+      <span aria-hidden="true" data-sample="button-arrow" className={`${SAMPLE_BOX} gap-0.5 text-gray-900 dark:text-white`} style={{ border: `1.5px solid ${color}` }}>
+        <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: color }} />
+        Aa
+        <ArrowRight className="h-2.5 w-2.5 shrink-0 rtl:-scale-x-100" strokeWidth={2.5} />
+      </span>
+    );
+  }
+  // The light running round the edge: a turning sweep seen through a thin ring (still under less motion).
+  if (style === 'shimmer') {
+    return (
+      <span aria-hidden="true" data-sample="button-shimmer" className={`${SAMPLE_BOX} overflow-hidden text-white`} style={{ background: color }}>
+        <span className="lt-sample-turn absolute left-1/2 top-1/2 h-14 w-14" style={{ background: 'conic-gradient(from 0deg, transparent 0 66%, rgba(255,255,255,0.95) 86%, transparent 100%)' }} />
+        <span className="absolute inset-[1.5px] rounded-full" style={{ background: color }} />
+        <span className="relative">Aa</span>
+      </span>
+    );
+  }
+  // The rings swelling out of it (none under less motion).
+  if (style === 'pulse') {
+    return (
+      <span aria-hidden="true" data-sample="button-pulse" className={`${SAMPLE_BOX} text-white`} style={{ background: color }}>
+        <span className="lt-sample-ring absolute inset-0 -z-10 rounded-full" style={{ background: color }} />
+        Aa
+      </span>
+    );
+  }
   const css: React.CSSProperties =
     style === 'solid' ? { background: color, color: '#fff' }
     : style === 'gradient' ? { backgroundImage: `linear-gradient(135deg, ${color}, ${color}99)`, color: '#fff' }

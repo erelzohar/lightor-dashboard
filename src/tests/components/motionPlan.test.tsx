@@ -42,7 +42,8 @@ const settled = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 describe('the paid designs (LT-570)', () => {
   it('give way to one default per section, which is never paid itself', () => {
     // LT-744: the curtain footer gives way to the columns one.
-    expect(FREE_DEFAULTS).toEqual({ hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns' });
+    // LT-758 (round 3): the main button's moving two give way to the solid one.
+    expect(FREE_DEFAULTS).toEqual({ hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', button: 'solid' });
     for (const [section, paid] of Object.entries(PAID_LAYOUTS)) {
       expect(paid.length).toBeGreaterThan(0);
       expect(isPaidDesign(section, FREE_DEFAULTS[section])).toBe(false);
