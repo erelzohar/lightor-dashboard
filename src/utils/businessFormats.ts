@@ -3,14 +3,30 @@ import { zonedTimeLabel, zonedWallDate } from './businessTime';
 
 /**
  * LT-702: how a business writes its dates and clock times, by its country
- * (its business phone's country). The one place that says which countries
- * write the American way: add a country here and every screen follows.
+ * (its business phone's country) and the dashboard's language. The one place
+ * that says who writes the American way: add a country here and every screen
+ * follows.
+ *
+ * LT-760: Canada writes the American way in every language but French; a
+ * Canadian business in French writes as a business outside the United States
+ * always did (24-hour clock, the day before the month).
  */
-const AMERICAN_FORMAT_COUNTRIES: ReadonlySet<string> = new Set(['US']);
+const AMERICAN_FORMAT_COUNTRIES: ReadonlySet<string> = new Set(['US', 'CA']);
+/** The countries of AMERICAN_FORMAT_COUNTRIES that leave the American way in French. */
+const NOT_AMERICAN_IN_FRENCH: ReadonlySet<string> = new Set(['CA']);
 
-/** True when a business of this country writes the 12-hour clock and the month before the day. */
-export const usesAmericanFormats = (country: string | null | undefined): boolean =>
-  !!country && AMERICAN_FORMAT_COUNTRIES.has(country);
+/**
+ * True when a business of this country, read in this language, writes the
+ * 12-hour clock and the month before the day. With no language a country
+ * whose way depends on it (Canada) is not American: nothing tells it is not
+ * French.
+ */
+export const usesAmericanFormats = (country: string | null | undefined, language?: string | null): boolean => {
+  if (!country || !AMERICAN_FORMAT_COUNTRIES.has(country)) return false;
+  if (!NOT_AMERICAN_IN_FRENCH.has(country)) return true;
+  const lang = (language ?? '').toLowerCase().split('-')[0];
+  return !!lang && lang !== 'fr';
+};
 
 /** The country of a business phone, or null (no phone, not a number). */
 export const businessCountryOf = (phone: unknown): string | null =>
@@ -69,7 +85,7 @@ export interface BusinessFormats {
 
 export const businessFormats = (language: string | null | undefined, country: string | null | undefined): BusinessFormats => {
   const lang = language || 'he';
-  const american = usesAmericanFormats(country);
+  const american = usesAmericanFormats(country, lang);
   const usLocale = american ? americanLocale(lang) : null;
   const numberLocale = baseDateLocale(lang);
   const dateLocale = usLocale ?? numberLocale;
