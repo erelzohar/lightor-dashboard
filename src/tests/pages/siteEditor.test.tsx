@@ -276,7 +276,9 @@ describe('the site editor (LT-249)', () => {
       expect(choice).toHaveTextContent('siteEditor.theme.byStyle');
       choose(choice, 'outline');
       await waitFor(() => expect(designOf().buttonStyle).toBe('outline'));
-      expect(screen.getByLabelText('siteEditor.text.buttonDesign')).toHaveTextContent('מסגרת');
+      // LT-768 (CI race): the picked list is labelled by the same words while it fades out, so the label
+      // names two elements until it is gone; on a slow runner that outlasts the preview's post.
+      await waitFor(() => expect(screen.getByLabelText('siteEditor.text.buttonDesign')).toHaveTextContent('מסגרת'));
       // The words are untouched, and the design tab shows the same choice.
       expect(screen.getByRole('textbox', { name: 'siteEditor.fields.heroCta' })).toHaveValue('Book');
       fireEvent.click(screen.getByLabelText('siteEditor.close'));
