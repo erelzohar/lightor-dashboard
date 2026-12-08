@@ -3,13 +3,15 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SectionPanel from '../../components/siteEditor/SectionPanel';
 import { movesByItself } from '../../components/siteEditor/DesignChoices';
-import { FREE_DEFAULTS, LAYOUTS, LOOPED_FREE, SECTIONS, isPaidDesign, optionLabel, sectionLabel, variantToStore } from '../../utils/editorOptions';
+import { DEFAULT_VARIANT, FREE_DEFAULTS, LAYOUTS, LOOPED_FREE, SECTIONS, blockLookOf, isPaidDesign, optionLabel, sectionLabel, variantToStore } from '../../utils/editorOptions';
 
 /**
- * LT-758 (round 4, Erel's picks, all free): the highlights as "כרטיס מתהפך" /
- * "Flip cards" (they turn over to their words), "כרטיס נוטה" / "Tilting cards"
- * (they tilt toward a mouse) and "תמונות במניפה" / "Fanned pictures". Each a
- * picture, and a loop: their motion is the point.
+ * LT-758 (round 4, Erel's picks, all four free): the highlights as "כרטיס
+ * מתהפך" / "Flip cards" (they turn over to their words), "כרטיס נוטה" /
+ * "Tilting cards" (they tilt toward a mouse) and "תמונות במניפה" / "Fanned
+ * pictures"; and the numbers section's second look, "מספרים שסופרים" /
+ * "Counting numbers", beside "מספרים בתאים" / "Numbers in cells", the look it
+ * always had. Each a picture, and a loop: their motion is the point.
  */
 
 const { t, plan } = vi.hoisted(() => ({
@@ -57,7 +59,7 @@ describe("the highlights' three new looks", () => {
       expect(variantToStore('features', v)).toBe(v);
     }
     expect(FREE_DEFAULTS.features).toBe('tiles');
-    expect(LOOPED_FREE).toEqual({ features: ['flip', 'tilt', 'fan'] });
+    expect(LOOPED_FREE).toEqual({ features: ['flip', 'tilt', 'fan'], stats: ['count'] });
     // The free looks without a loop stay still pictures; inherited names are no group.
     expect(movesByItself('features', 'tiles')).toBe(false);
     expect(movesByItself('toString', 'flip')).toBe(false);
@@ -75,5 +77,51 @@ describe("the highlights' three new looks", () => {
     fireEvent.click(chip('Fanned pictures'));
     expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('fan');
     expect(screen.queryByTestId('paid-note')).toBeNull();
+  });
+});
+
+describe("the numbers section's looks", () => {
+  const site = (variant?: string) => ({ design: {}, blocks: [{ id: 's1', type: 'stats', ...(variant ? { variant } : {}), props: { items: [{ value: '15+', label: 'years' }] } }] });
+
+  it('are named, the cells are its look until picked (stored as none), the count is free and loops', () => {
+    expect(SECTIONS.stats.variants).toEqual(['band', 'count']);
+    expect(['band', 'count'].map((v) => sectionLabel('stats', v, 'he'))).toEqual(['מספרים בתאים', 'מספרים שסופרים']);
+    expect(['band', 'count'].map((v) => sectionLabel('stats', v, 'en'))).toEqual(['Numbers in cells', 'Counting numbers']);
+    // Elsewhere 'band' keeps its own name.
+    expect(sectionLabel('features', 'band', 'en')).toBe('Band');
+    expect(DEFAULT_VARIANT.stats).toBe('band');
+    expect(blockLookOf('stats', undefined, {})).toBe('band');
+    expect(variantToStore('stats', 'band')).toBeUndefined();
+    expect(variantToStore('stats', 'count')).toBe('count');
+    expect(isPaidDesign('stats', 'count')).toBe(false);
+    expect(movesByItself('stats', 'count')).toBe(true);
+    expect(movesByItself('stats', 'band')).toBe(false);
+  });
+
+  it("the cells lit until picked, the count's loop, a pick stored on the block (the cells as none)", async () => {
+    const onUpdate = panel(site(), 's1', 'stats');
+    await settled();
+    expect(chip('Numbers in cells')).toHaveAttribute('aria-checked', 'true');
+    expect(chip('Numbers in cells').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-band.webp');
+    expect(chip('Counting numbers').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-count.anim.webp');
+    fireEvent.click(chip('Counting numbers'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('count');
+  });
+
+  it('a counting section picks the cells back: no look stored', async () => {
+    const onUpdate = panel(site('count'), 's1', 'stats');
+    await settled();
+    expect(chip('Counting numbers')).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(chip('Numbers in cells'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBeUndefined();
+  });
+
+  it('the free plan has it too, unmarked', async () => {
+    plan.motionDesigns = false;
+    const onUpdate = panel(site(), 's1', 'stats');
+    await settled();
+    expect(chip('Counting numbers').querySelector('[data-testid="paid-mark"]')).toBeNull();
+    fireEvent.click(chip('Counting numbers'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('count');
   });
 });

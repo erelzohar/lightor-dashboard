@@ -33,6 +33,11 @@ const OWN_NAMES: Record<string, Named> = {
   },
   // LT-758 (round 4): the highlights' pictures fanned ('fan' is also the opening's "מניפת תמונות").
   features: { fan: { he: 'תמונות במניפה', en: 'Fanned pictures' } },
+  // LT-758 (round 4): the figures in their ruled cells as they always were, and counting up (Erel's pick).
+  stats: {
+    band: { he: 'מספרים בתאים', en: 'Numbers in cells' },
+    count: { he: 'מספרים שסופרים', en: 'Counting numbers' },
+  },
   // LT-610: the blog's section on the home page (Erel's pastes).
   blog: {
     latest: { he: 'הפוסטים האחרונים', en: 'Latest posts' },
@@ -238,10 +243,10 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
 export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths'];
 /**
  * LT-758 (round 4): free looks whose motion is the point, so their pictures are loops too: the highlights
- * that turn over, tilt toward a mouse and fan their pictures (each moves only when touched or pointed at, or
- * once as it comes into view: free designs).
+ * that turn over, tilt toward a mouse and fan their pictures, and the figures counting up (each moves only
+ * when touched or pointed at, or once as it comes into view: free designs).
  */
-export const LOOPED_FREE: Readonly<Record<string, readonly string[]>> = { features: ['flip', 'tilt', 'fan'] };
+export const LOOPED_FREE: Readonly<Record<string, readonly string[]>> = { features: ['flip', 'tilt', 'fan'], stats: ['count'] };
 export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', announcement: 'plain', button: 'solid' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
@@ -443,7 +448,8 @@ export const SECTIONS: Record<string, SectionDef> = {
   // LT-758 (round 3): its first look, the strip as it always was, and the shining notice (paid).
   announcement: { label: { he: 'הודעה', en: 'Announcement' }, variants: ['plain', 'shine'] },
   manifesto: { label: { he: 'הצהרה', en: 'Statement' }, variants: ['display', 'ruled', 'outline', 'marker', 'soft'] },
-  stats: { label: { he: 'מספרים', en: 'Numbers' } },
+  // LT-758 (round 4): its first look, the ruled cells as they always were, and the figures counting up (free).
+  stats: { label: { he: 'מספרים', en: 'Numbers' }, variants: ['band', 'count'] },
   pullQuote: { label: { he: 'ציטוט', en: 'Quote' } },
   process: { label: { he: 'שלבים', en: 'Steps' }, variants: ['steps', 'rail', 'grid', 'pinned'] },
   hours: { label: { he: 'שעות פתיחה', en: 'Opening hours' }, variants: ['table', 'strip'] },
@@ -496,7 +502,7 @@ export const BLOCK_TOKEN: Record<string, string> = {
 };
 
 /** The look the site draws for a block with no look of its own and no token to go by. */
-export const DEFAULT_VARIANT: Record<string, string> = { products: 'well', interlude: 'photo', bookingBand: 'plain', ledger: 'ledger', manifesto: 'display', announcement: 'plain' };
+export const DEFAULT_VARIANT: Record<string, string> = { products: 'well', interlude: 'photo', bookingBand: 'plain', ledger: 'ledger', manifesto: 'display', announcement: 'plain', stats: 'band' };
 
 /**
  * LT-573: the look the site draws for a block: its own, else the design's

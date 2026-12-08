@@ -34,7 +34,7 @@ const designs = () => {
   const list = [];
   const seen = new Set();
   const paid = (group, value) => (O.PAID_LAYOUTS[group] || []).includes(value);
-  // LT-758 (round 4): free looks whose motion is the point get a loop too (the flip, the tilt, the fan).
+  // LT-758 (round 4): free looks whose motion is the point get a loop too (the flip, the tilt, the fan, the count).
   const looped = (group, value) => ((O.LOOPED_FREE || {})[group] || []).includes(value);
   for (const [section, def] of Object.entries(O.SECTIONS)) {
     if (!def.variants) continue;
@@ -278,11 +278,11 @@ const tilesCrop = async (h) => {
   return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
 };
 /** LT-758 (round 4): an entrance that plays once, filmed from its start (the section drawn afresh: new block ids). */
-const REPLAY = ['features-fan'];
+const REPLAY = ['features-fan', 'stats-count'];
 /** LT-758: filmed in real time for longer (the rotating line: two turns). */
 // LT-758 (round 3): the notice's shine sweeps once every 5.6 s: one whole turn.
 // LT-758 (round 4): the flip and tilt loops as long as their mouse's path, the fan's as its pop-in and pointing.
-const LONG = { 'headline-rotate': 5600, 'announcement-shine': 5600, 'features-flip': 4600, 'features-tilt': 4300, 'features-fan': 4200 };
+const LONG = { 'headline-rotate': 5600, 'announcement-shine': 5600, 'features-flip': 4600, 'features-tilt': 4300, 'features-fan': 4200, 'stats-count': 3600 };
 /** Time-lapses: how long to film for the usual number of frames. */
 // LT-758: the flowing lines drift over 20 to 35 s: filmed over 12 s; the floating pictures' loop as long as its sweep.
 const LAPSE = { 'hero-mesh': 9600, 'herobg-paths': 12000, 'hero-floating': 4400 };

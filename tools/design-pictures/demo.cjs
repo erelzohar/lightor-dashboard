@@ -14,6 +14,8 @@ const COPY = {
     name: 'חומר וזמן',
     hero: { title: 'קרמיקה בעבודת יד', subtitle: 'סטודיו ירושלמי לכלים', description: 'כלים שימושיים שנוצרים על האובניים, בגלזורות טבעיות, בסטודיו קטן בירושלים.', stamp: 'ירושלים • עבודת אובניים', cta: 'להזמנת סדנה' },
     stats: [{ value: '12', label: 'שנים על האובניים' }, { value: '40', label: 'גלזורות בסטודיו' }],
+    // LT-758 (round 4): the stats block's own figures (its two looks' pictures): a plain number, thousands, decimals.
+    statsBlock: [{ value: '12', label: 'שנים על האובניים' }, { value: '1,500+', label: 'כלים יוצאים מהתנור בשנה' }, { value: '4.9', label: 'דירוג הלקוחות' }],
     about: {
       title: 'על הסטודיו', description: 'סטודיו לקרמיקה בירושלים שיוצר כלים לשימוש יומיומי.',
       intro: 'חומר וזמן הוא סטודיו קטן בירושלים שבו כל כלי נוצר בידיים, על האובניים.',
@@ -67,6 +69,7 @@ const COPY = {
     name: 'Clay & Time',
     hero: { title: 'Handmade ceramics', subtitle: 'A Jerusalem pottery studio', description: 'Everyday pieces thrown on the wheel and finished in natural glazes, in a small Jerusalem studio.', stamp: 'Jerusalem • Wheel-thrown', cta: 'Book a workshop' },
     stats: [{ value: '12', label: 'years at the wheel' }, { value: '40', label: 'glazes in the studio' }],
+    statsBlock: [{ value: '12', label: 'years at the wheel' }, { value: '1,500+', label: 'pieces out of the kiln a year' }, { value: '4.9', label: 'customer rating' }],
     about: {
       title: 'About the studio', description: 'A Jerusalem pottery studio making pieces for everyday use.',
       intro: 'Clay & Time is a small studio in Jerusalem where every piece is made by hand, on the wheel.',
@@ -233,6 +236,6 @@ exports.props = (lang, type) => {
   if (type === 'manifesto') return { text: t.manifesto };
   if (type === 'announcement') return { text: t.announcement };
   if (type === 'process') return { title: t.processTitle, steps: t.process };
-  if (type === 'stats') return { items: t.stats };
+  if (type === 'stats') return { items: t.statsBlock };
   return undefined;
 };
