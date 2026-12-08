@@ -22,7 +22,7 @@ import { isSiteLive } from '../utils/siteLive';
 import { useDraft, type DraftUpdate } from '../hooks/useDraft';
 import { usePreviewBridge, type SiteField, type SiteSelection } from '../hooks/usePreviewBridge';
 import { switchFade, useDeviceSwitch } from '../hooks/useDeviceSwitch';
-import { PhoneSurround, phoneBox } from '../components/siteEditor/phoneShell';
+import { PhoneSurround, SCREEN_RADIUS, phoneBox, usePhoneScale } from '../components/siteEditor/phoneShell';
 import { getAt, patchBlock, removeAt, setAt } from '../utils/editorPaths';
 import { heroLookOf } from '../utils/editorOptions';
 import { fieldInfo, galleryItemPath, sectionFieldsFromConfig } from '../utils/editorFields';
@@ -143,6 +143,9 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const uploads = useRef<Set<string>>(new Set());
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  // LT-768: the phone at a phone's proportions, scaled down to the room the workspace has.
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const phoneScale = usePhoneScale(workspaceRef, device === 'phone');
 
   // A request typed in the floating assistant (it still lands here until Lighty, phase 2).
   // Forgotten once sent (LT-315): the design tab re-mounts its chat on every
@@ -843,16 +846,17 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
       {/* ── Workspace ── */}
       <div className="flex-1 flex overflow-hidden md:px-5 md:pb-5 md:gap-4 relative">
         <section className="flex-1 flex flex-col overflow-hidden md:rounded-3xl md:border md:border-white/60 dark:md:border-slate-700/50 bg-white/50 dark:bg-slate-800/50">
-          <div className="flex-1 relative overflow-hidden bg-gray-100 dark:bg-slate-900">
+          <div ref={workspaceRef} className="flex-1 relative overflow-hidden bg-gray-100 dark:bg-slate-900" data-testid="preview-workspace">
             {/* LT-324: the register's iPhone. One box around the iframe in both
                 modes (a remount would reload the site): the phone restyles it
-                and adds its marks; the glow and buttons sit behind it. */}
-            {device === 'phone' && <PhoneSurround style={switchFade(switchingDevice)} />}
+                and adds its marks; the glow, shadow and buttons sit behind it.
+                LT-768: both scaled together to the room there is. */}
+            {device === 'phone' && <PhoneSurround scale={phoneScale} style={switchFade(switchingDevice)} />}
             <div
               className="absolute overflow-hidden bg-white"
               data-testid="preview-box"
               style={{
-                ...(device === 'phone' ? phoneBox : { inset: 0 }),
+                ...(device === 'phone' ? phoneBox(phoneScale) : { inset: 0 }),
                 ...switchFade(switchingDevice),
               }}
             >
@@ -862,6 +866,8 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
                 onLoad={bridge.onLoad}
                 title={t('siteEditor.previewTitle')}
                 className="absolute inset-0 w-full h-full border-0 block"
+                // LT-768: the screen's corners on the frame itself too, the other half of WebKit's clip (phoneBox); a style only, never a remount.
+                style={device === 'phone' ? { borderRadius: SCREEN_RADIUS } : undefined}
               />
             </div>
             {!bridge.ready && (

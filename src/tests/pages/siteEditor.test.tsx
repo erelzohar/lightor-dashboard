@@ -119,6 +119,53 @@ describe('the site editor (LT-249)', () => {
     expect([...screenBox.children].filter((el) => el !== iframe())).toHaveLength(0);
   });
 
+  // LT-768 (Erel 2026-12-08): the site's top bar ran past the screen's rounded corners (WebKit), and the phone looked boxy.
+  it("the phone preview is a phone's shape, scaled to the room there is, its screen clipped to its corners, the same frame", async () => {
+    // jsdom has no ResizeObserver: one that hands the test its callback and the element it watches.
+    const watched: { cb?: ResizeObserverCallback; el?: Element } = {};
+    class FakeResizeObserver {
+      constructor(private cb: ResizeObserverCallback) {}
+      observe(el: Element) { watched.cb = this.cb; watched.el = el; }
+      unobserve() {}
+      disconnect() { watched.cb = undefined; watched.el = undefined; }
+    }
+    const scope = globalThis as { ResizeObserver?: unknown };
+    const had = 'ResizeObserver' in scope;
+    const original = scope.ResizeObserver;
+    scope.ResizeObserver = FakeResizeObserver;
+    try {
+      renderEditor();
+      const frame = iframe();
+      const box = screen.getByTestId('preview-box');
+      expect(box.style.borderRadius).toBe('');
+      expect(frame.style.borderRadius).toBe('');
+      fireEvent.click(screen.getByRole('button', { name: 'siteEditor.phone' }));
+      await waitFor(() => expect(box.style.borderRadius).toBe('56px'));
+      // The screen clipped in every engine: its own layer on the box (and the mask, which jsdom cannot hold:
+      // lt768Phone.test.tsx reads it in phoneBox), the corners on the frame too.
+      expect(box.style.isolation).toBe('isolate');
+      expect(frame.style.borderRadius).toBe('46px');
+      // Measured on the workspace that holds it: 742 tall leaves room for 710 of its 832.
+      expect(watched.el).toBe(screen.getByTestId('preview-workspace'));
+      Object.defineProperty(watched.el, 'clientWidth', { configurable: true, value: 1000 });
+      Object.defineProperty(watched.el, 'clientHeight', { configurable: true, value: 742 });
+      act(() => watched.cb?.([], {} as ResizeObserver));
+      expect(box.style.transform).toBe('translate(-50%, -50%) scale(0.853)');
+      expect(screen.getByTestId('phone-surround').style.transform).toBe('translate(-50%, -50%) scale(0.853)');
+      // Back to the computer: the box fills the workspace again, the same frame all along (no reload).
+      fireEvent.click(screen.getByRole('button', { name: 'siteEditor.desktop' }));
+      await waitFor(() => expect(box.style.borderRadius).toBe(''));
+      expect(box.style.transform).toBe('');
+      expect(frame.style.borderRadius).toBe('');
+      expect(watched.el).toBeUndefined();
+      expect(iframe()).toBe(frame);
+      expect(screen.getByTestId('preview-box')).toBe(box);
+    } finally {
+      if (had) scope.ResizeObserver = original;
+      else delete scope.ResizeObserver;
+    }
+  });
+
   // LT-549 (Erel): the button says it publishes: its full name, and one word on a phone.
   it('the save button says it publishes, on a phone in one word', () => {
     renderEditor();
