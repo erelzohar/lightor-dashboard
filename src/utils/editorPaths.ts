@@ -93,6 +93,10 @@ const blocksOf = (config: unknown): BlockLike[] =>
 export const blockById = (config: unknown, id: string | null | undefined): BlockLike | undefined =>
   id ? blocksOf(config).find((b) => b.id === id) : undefined;
 
+/** The page's first block of a type (LT-768: the opening, for a panel that is not the opening's own). */
+export const blockOfType = (config: unknown, type: string): BlockLike | undefined =>
+  blocksOf(config).find((b) => b.type === type);
+
 /** A copy with the block's own fields merged (`undefined` removes a field). */
 export const patchBlock = <T>(config: T, id: string, patch: Partial<BlockLike>): T => {
   const blocks = blocksOf(config);

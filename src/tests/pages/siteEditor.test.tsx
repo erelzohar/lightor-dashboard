@@ -250,6 +250,24 @@ describe('the site editor (LT-249)', () => {
       expect(await screen.findByRole('textbox', { name: 'siteEditor.fields.heroTitle' })).toBeInTheDocument();
       expect(screen.queryByLabelText('siteEditor.text.buttonDesign')).toBeNull();
     });
+
+    // LT-768 (Erel 2026-12-08): the opening image draws an outline or a bare word as the solid button.
+    it('offers only the styles the opening draws', async () => {
+      state.webConfig.data = { ...withCta, blocks: [{ id: 'b1', type: 'hero', variant: 'expand' }, { id: 'b2', type: 'faq', variant: 'lines' }] } as unknown as WebConfig;
+      renderEditor();
+      await fromSite({ type: 'LT_READY' });
+      await fromSite({ type: 'LT_SELECT', kind: 'text', path: 'components.hero.cta', section: 'b1', sectionType: 'hero', count: 1 });
+      expect(await screen.findByRole('textbox', { name: 'siteEditor.fields.heroCta' })).toHaveValue('Book');
+      // Open the list and read its options (the helper's optionOf throws on a missing one).
+      const choice = screen.getByLabelText('siteEditor.text.buttonDesign');
+      fireEvent.click(choice);
+      const list = document.getElementById(choice.getAttribute('aria-controls') ?? '');
+      const values = [...(list?.querySelectorAll('[role="option"]') ?? [])].map((o) => o.getAttribute('data-value'));
+      expect(values).toContain('solid');
+      expect(values).toContain('gradient');
+      expect(values).not.toContain('outline');
+      expect(values).not.toContain('ghost');
+    });
   });
 
   it('Save sends only what the editor edits, and the draft starts over from the stored config', async () => {

@@ -7,6 +7,7 @@
  */
 
 import { blogLooksOf } from './blogLooks';
+import { blockById, blockOfType, getAt } from './editorPaths';
 
 export type Lang = 'he' | 'en';
 type Named = Record<string, { he: string; en: string }>;
@@ -173,6 +174,27 @@ const OWN_TITLE_HEROES: Readonly<Record<string, readonly string[]>> = { pendulum
 export const headlinesFor = (heroLayout: string | undefined): string[] => {
   const own = heroLayout ? OWN_TITLE_HEROES[heroLayout] : undefined;
   return Object.keys(HEADLINE_MOTIONS).filter((v) => v === 'none' || !own || own.includes(v));
+};
+
+/**
+ * LT-768 (Erel 2026-12-08): the openings whose main button keeps a fill of its
+ * own, and the button styles each of them does not draw (lightor-front
+ * heroes/buttons.ts, PHOTO_BUTTON_HEROES): on the parallax and the opening
+ * image the button stands on the photo, on the pendulum over both faces, and
+ * the fan draws it solid as in its design. An outline or a bare word there is
+ * drawn as the solid button, so the editor does not offer them. An opening
+ * added later whose main button stands on a photo goes in both lists.
+ */
+export const OWN_BUTTON_HEROES: Readonly<Record<string, readonly string[]>> = {
+  parallax: ['outline', 'ghost'],
+  expand: ['outline', 'ghost'],
+  pendulum: ['outline', 'ghost'],
+  fan: ['outline', 'ghost'],
+};
+/** The main button's styles an opening draws, in the list's order. */
+export const buttonStylesFor = (heroLayout: string | undefined): string[] => {
+  const not = heroLayout && Object.prototype.hasOwnProperty.call(OWN_BUTTON_HEROES, heroLayout) ? OWN_BUTTON_HEROES[heroLayout] : [];
+  return Object.keys(BUTTON_STYLES).filter((v) => !not.includes(v));
 };
 
 export const RADII: Named = {
@@ -523,6 +545,19 @@ export const blockLookOf = (type: string, variant: unknown, design: Record<strin
     : DEFAULT_VARIANT[type];
   if (type === 'interlude') return look === 'split' ? 'split' : 'photo';
   return look;
+};
+
+/**
+ * LT-758: the opening's look as the site draws it: its block's (a composed
+ * page), else the design's. LT-768: with no section, or one that is not an
+ * opening (the design tab's button list), the page's first opening; a page
+ * without one (a legacy page) is drawn by `design.heroLayout`.
+ */
+export const heroLookOf = (config: unknown, section?: string | null): string | undefined => {
+  const design = (getAt(config, 'design') ?? {}) as Record<string, unknown>;
+  const own = blockById(config, section);
+  const block = own?.type === 'hero' ? own : blockOfType(config, 'hero');
+  return blockLookOf('hero', block?.variant, design);
 };
 
 /**

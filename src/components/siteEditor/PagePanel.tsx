@@ -5,7 +5,7 @@ import ColorPicker from '../ui/ColorPicker';
 import Select from '../ui/Select';
 import { fetchMyEntitlements } from '../../services/entitlementsApi';
 import { getAt, setAt } from '../../utils/editorPaths';
-import { CARD_STYLES, FONTS, PRESETS, RADII, THEMES, optionLabel, shownFont } from '../../utils/editorOptions';
+import { CARD_STYLES, FONTS, PRESETS, RADII, THEMES, heroLookOf, optionLabel, shownFont } from '../../utils/editorOptions';
 import SiteChat from './SiteChat';
 import { aiService } from '../../services/aiApi';
 import { STYLES, stylePicture, withLook } from '../../lib/styles';
@@ -169,7 +169,8 @@ function PagePanel<T>({ config, onUpdate, initialMessage, onInitialMessageSent }
       <div className="grid grid-cols-2 gap-3">
         {select('headingFont', FONTS, t('siteEditor.theme.headingFont'), (v) => <FontSample font={v} rtl={siteRtl} />, (v) => shownFont(v, 'heading'))}
         {select('bodyFont', FONTS, t('siteEditor.theme.bodyFont'), (v) => <FontSample font={v} rtl={siteRtl} body />, (v) => shownFont(v, 'body'))}
-        <ButtonStyleSelect id="site-theme-buttonStyle" label={t('siteEditor.theme.buttons')} value={design.buttonStyle ?? ''} color={primary} held={held} onChange={(v) => setToken('buttonStyle', v)} />
+        {/* LT-768: the styles the page's opening draws (on a photo an outline or a bare word is the solid button). */}
+        <ButtonStyleSelect id="site-theme-buttonStyle" label={t('siteEditor.theme.buttons')} value={design.buttonStyle ?? ''} color={primary} held={held} heroLayout={heroLookOf(config)} onChange={(v) => setToken('buttonStyle', v)} />
         {select('borderRadius', RADII, t('siteEditor.theme.corners'), (v) => <CornerSample radius={v} />)}
         {select('cardStyle', CARD_STYLES, t('siteEditor.theme.cards'), (v) => <CardSample card={v} />)}
         {select('defaultTheme', THEMES, t('siteEditor.theme.mode'), (v) => <ThemeSample mode={v} />)}

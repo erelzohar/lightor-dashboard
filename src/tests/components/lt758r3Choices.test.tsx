@@ -75,7 +75,7 @@ describe("the main button's new looks", () => {
 
   it('a plan with them: crowned in the list, and a pick goes on the site', async () => {
     const onChange = vi.fn();
-    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held={false} onChange={onChange} />);
+    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held={false} heroLayout="centered" onChange={onChange} />);
     const trigger = screen.getByLabelText('Buttons');
     expect(optionOf(trigger, 'shimmer').querySelector('[data-testid="paid-mark"]')).not.toBeNull();
     expect(optionOf(trigger, 'pulse').querySelector('[data-testid="paid-mark"]')).not.toBeNull();
@@ -87,7 +87,7 @@ describe("the main button's new looks", () => {
 
   it('the free plan: the box names the solid button the site draws, a paid pick only says where it is, the arrow goes on', async () => {
     const onChange = vi.fn();
-    render(<MemoryRouter><ButtonStyleSelect id="b" label="Buttons" value="pulse" color="#a0522d" held onChange={onChange} /></MemoryRouter>);
+    render(<MemoryRouter><ButtonStyleSelect id="b" label="Buttons" value="pulse" color="#a0522d" held heroLayout="centered" onChange={onChange} /></MemoryRouter>);
     const trigger = screen.getByLabelText('Buttons');
     expect(trigger).toHaveTextContent('Solid');
     choose(trigger, 'shimmer');
@@ -108,7 +108,7 @@ describe("the main button's new looks", () => {
 
   it('in the app, the free plan is not offered them at all', async () => {
     app.native = true;
-    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held onChange={vi.fn()} />);
+    render(<ButtonStyleSelect id="b" label="Buttons" value="" color="#a0522d" held heroLayout="centered" onChange={vi.fn()} />);
     const trigger = screen.getByLabelText('Buttons');
     expect(() => optionOf(trigger, 'shimmer')).toThrow();
     expect(() => optionOf(trigger, 'pulse')).toThrow();

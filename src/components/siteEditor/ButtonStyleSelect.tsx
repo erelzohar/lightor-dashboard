@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Select from '../ui/Select';
 import { canOfferPurchases } from '../../lib/platform';
-import { BUTTON_STYLES, FREE_DEFAULTS, isPaidDesign, optionLabel } from '../../utils/editorOptions';
+import { BUTTON_STYLES, FREE_DEFAULTS, buttonStylesFor, isPaidDesign, optionLabel } from '../../utils/editorOptions';
 import { vocabLang } from './labels';
 import { ButtonSample } from './ThemeSamples';
 import { PaidMark, PaidNote } from './MotionPlan';
@@ -19,6 +19,8 @@ interface ButtonStyleSelectProps {
    * button there. The panel that holds the list already asks for the plan (no second request).
    */
   held: boolean;
+  /** LT-768: the page's opening as stored (heroLookOf): on a photo it draws an outline or a bare word solid. */
+  heroLayout: string | undefined;
   onChange: (value: string) => void;
 }
 
@@ -30,14 +32,25 @@ interface ButtonStyleSelectProps {
  * them (the free one) the site draws the solid button, so the box names that
  * one, and picking one of them changes nothing but shows where it is; in the
  * app (nothing is sold there, LT-130) that plan is not offered them.
+ * LT-768 (Erel 2026-12-08): only the styles the opening draws: where the button
+ * stands on a photo an outline or a bare word is the solid one, so those two are
+ * not offered there, and a stored one shows as the solid button the site draws.
+ * The stored value is left as it is (another opening draws it again).
  */
-const ButtonStyleSelect = ({ id, label, value, color, held, onChange }: ButtonStyleSelectProps) => {
+const ButtonStyleSelect = ({ id, label, value, color, held, heroLayout, onChange }: ButtonStyleSelectProps) => {
   const { t, i18n } = useTranslation();
   const lang = vocabLang(i18n.language);
   const sells = canOfferPurchases();
   const [asked, setAsked] = useState(false);
   const paid = (v: string) => isPaidDesign('button', v);
-  const shown = held && paid(value) ? FREE_DEFAULTS.button : value;
+  // The opening the site draws: on the free plan a paid one gives way to the full picture (LT-570).
+  const look = held && isPaidDesign('hero', heroLayout) ? FREE_DEFAULTS.hero : heroLayout;
+  const drawn = buttonStylesFor(look);
+  const known = (v: string) => Object.prototype.hasOwnProperty.call(BUTTON_STYLES, v);
+  // As the site draws it: a paid one on the free plan, or one this opening draws solid, is the solid button.
+  const shown = held && paid(value) ? FREE_DEFAULTS.button
+    : known(value) && !drawn.includes(value) ? 'solid'
+    : value;
   return (
     <div className="min-w-0">
       <Select
@@ -51,7 +64,7 @@ const ButtonStyleSelect = ({ id, label, value, color, held, onChange }: ButtonSt
         }}
         options={[
           { value: '', label: t('siteEditor.theme.byStyle') },
-          ...Object.keys(BUTTON_STYLES).filter((v) => !paid(v) || !held || sells).map((v) => {
+          ...drawn.filter((v) => !paid(v) || !held || sells).map((v) => {
             const name = optionLabel(BUTTON_STYLES, v, lang);
             return {
               value: v,

@@ -23,8 +23,8 @@ import { useDraft, type DraftUpdate } from '../hooks/useDraft';
 import { usePreviewBridge, type SiteField, type SiteSelection } from '../hooks/usePreviewBridge';
 import { switchFade, useDeviceSwitch } from '../hooks/useDeviceSwitch';
 import { PhoneSurround, phoneBox } from '../components/siteEditor/phoneShell';
-import { blockById, getAt, patchBlock, removeAt, setAt } from '../utils/editorPaths';
-import { blockLookOf } from '../utils/editorOptions';
+import { getAt, patchBlock, removeAt, setAt } from '../utils/editorPaths';
+import { heroLookOf } from '../utils/editorOptions';
 import { fieldInfo, galleryItemPath, sectionFieldsFromConfig } from '../utils/editorFields';
 import { addGalleryPhoto, addSection, availabilityOf, cleanForSave, moveBlockTo, rowsOf, withBlocks, type SectionRow } from '../utils/siteSections';
 import { aiService } from '../services/aiApi';
@@ -80,13 +80,6 @@ const siteImagesOf = (config: WebConfig): string[] => {
 const UPLOAD_NAME = /^[A-Za-z0-9_-]+\.(webp|png|jpe?g)$/i;
 const isOwnUpload = (ref: string): boolean => UPLOAD_NAME.test(storedImageName(ref, globals.imagesUrl) ?? '');
 const isPairPicture = (path: string): boolean => /^blocks\.[^.]+\.props\.pairs\.\d+\.(before|after)$/.test(path);
-
-/** LT-758: the opening's look as the site draws it: its block's (a composed page), else the design's. */
-const heroLookOf = (config: unknown, section: string | null | undefined): string | undefined => {
-  const design = (getAt(config, 'design') ?? {}) as Record<string, unknown>;
-  const block = blockById(config, section);
-  return blockLookOf('hero', block?.type === 'hero' ? block.variant : undefined, design);
-};
 
 /**
  * LT-249 — the site editor (lightor-ai-split-plan.md §4). The live site in a
@@ -585,6 +578,8 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
             value={String(getAt(draft.value, 'design.buttonStyle') ?? '')}
             color={String(getAt(draft.value, 'pallete.colorPrimary') ?? '#7c3aed')}
             held={!paidDesigns}
+            // LT-768: only the styles this opening draws (on a photo an outline or a bare word is the solid button).
+            heroLayout={heroLookOf(draft.value, selection.section)}
             onChange={(v) => setField('design.buttonStyle', v || undefined)}
           />
         )}
