@@ -9,7 +9,7 @@ import { DEFAULT_VARIANT, FREE_DEFAULTS, LAYOUTS, LOOPED_FREE, SECTIONS, blockLo
  * LT-758 (round 4, Erel's picks, all four free): the highlights as "כרטיס
  * מתהפך" / "Flip cards" (they turn over to their words), "כרטיס נוטה" /
  * "Tilting cards" (they tilt toward a mouse) and "תמונות במניפה" / "Fanned
- * pictures"; and the numbers section's second look, "מספרים שסופרים" /
+ * cards"; and the numbers section's second look, "מספרים שסופרים" /
  * "Counting numbers", beside "מספרים בתאים" / "Numbers in cells", the look it
  * always had. Each a picture, and a loop: their motion is the point.
  */
@@ -50,9 +50,10 @@ describe("the highlights' three new looks", () => {
   it('are offered after the others, named as Erel gave them, free, and looped in their pictures', () => {
     expect(SECTIONS.features.variants?.slice(-3)).toEqual(['flip', 'tilt', 'fan']);
     expect(['flip', 'tilt', 'fan'].map((v) => sectionLabel('features', v, 'he'))).toEqual(['כרטיס מתהפך', 'כרטיס נוטה', 'תמונות במניפה']);
-    expect(['flip', 'tilt', 'fan'].map((v) => sectionLabel('features', v, 'en'))).toEqual(['Flip cards', 'Tilting cards', 'Fanned pictures']);
-    // 'fan' keeps the opening's own name there.
+    expect(['flip', 'tilt', 'fan'].map((v) => sectionLabel('features', v, 'en'))).toEqual(['Flip cards', 'Tilting cards', 'Fanned cards']);
+    // 'fan' keeps the opening's own names there, in both languages (no two looks share a name).
     expect(sectionLabel('hero', 'fan', 'he')).toBe('מניפת תמונות');
+    expect(sectionLabel('hero', 'fan', 'en')).toBe('Fanned pictures');
     expect(optionLabel(LAYOUTS, 'flip', 'en')).toBe('Flip cards');
     for (const v of ['flip', 'tilt', 'fan']) {
       expect({ v, paid: isPaidDesign('features', v), loop: movesByItself('features', v) }).toEqual({ v, paid: false, loop: true });
@@ -69,12 +70,12 @@ describe("the highlights' three new looks", () => {
     plan.motionDesigns = false;
     const onUpdate = panel(site('tiles'), 'f1', 'features');
     await settled();
-    for (const [name, value] of [['Flip cards', 'flip'], ['Tilting cards', 'tilt'], ['Fanned pictures', 'fan']]) {
+    for (const [name, value] of [['Flip cards', 'flip'], ['Tilting cards', 'tilt'], ['Fanned cards', 'fan']]) {
       expect(chip(name).querySelector('img')?.getAttribute('src')).toBe(`/designs/en/features-${value}.anim.webp`);
       expect(chip(name).querySelector('source')?.getAttribute('srcset')).toBe(`/designs/en/features-${value}.webp`);
       expect(chip(name).querySelector('[data-testid="paid-mark"]')).toBeNull();
     }
-    fireEvent.click(chip('Fanned pictures'));
+    fireEvent.click(chip('Fanned cards'));
     expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('fan');
     expect(screen.queryByTestId('paid-note')).toBeNull();
   });

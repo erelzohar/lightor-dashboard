@@ -31,8 +31,8 @@ const OWN_NAMES: Record<string, Named> = {
     plain: { he: 'פס מודגש', en: 'Bold strip' },
     shine: { he: 'הודעה עם ברק', en: 'Shining notice' },
   },
-  // LT-758 (round 4): the highlights' pictures fanned ('fan' is also the opening's "מניפת תמונות").
-  features: { fan: { he: 'תמונות במניפה', en: 'Fanned pictures' } },
+  // LT-758 (round 4): the highlights' pictures fanned ('fan' is also the opening's "מניפת תמונות" / "Fanned pictures").
+  features: { fan: { he: 'תמונות במניפה', en: 'Fanned cards' } },
   // LT-758 (round 4): the figures in their ruled cells as they always were, and counting up (Erel's pick).
   stats: {
     band: { he: 'מספרים בתאים', en: 'Numbers in cells' },
