@@ -34,6 +34,8 @@ const designs = () => {
   const list = [];
   const seen = new Set();
   const paid = (group, value) => (O.PAID_LAYOUTS[group] || []).includes(value);
+  // LT-758 (round 4): free looks whose motion is the point get a loop too (the flip, the tilt, the fan).
+  const looped = (group, value) => ((O.LOOPED_FREE || {})[group] || []).includes(value);
   for (const [section, def] of Object.entries(O.SECTIONS)) {
     if (!def.variants) continue;
     const group = SAME[section] || section;
@@ -43,7 +45,7 @@ const designs = () => {
       seen.add(key);
       // LT-758 (round 3): the notice line is a thin strip: shot round its words, at the page's top.
       const kind = group === 'hero' ? 'hero' : group === 'navbar' ? 'navbar' : group === 'about' ? 'legacy' : group === 'announcement' ? 'notice' : 'section';
-      list.push({ key, group, value, kind, moving: paid(group, value) || paid(section, value) });
+      list.push({ key, group, value, kind, moving: paid(group, value) || paid(section, value) || looped(group, value) });
     }
   }
   for (const value of O.HERO_BACKGROUNDS) list.push({ key: `herobg-${value}`, group: 'herobg', value, kind: 'herobg', moving: O.PAID_BACKGROUNDS.includes(value) });
@@ -229,13 +231,58 @@ const swatch = (n) => async (h) => {
 };
 // LT-758: the floating pictures follow the mouse, each by its depth: the loop sweeps the mouse across the hero.
 const sweep = (x, y) => async (h) => { await h.page.mouse.move(x, y, { steps: 14 }); };
+// LT-758 (round 4): the mouse at a point of the n-th card or tile (fractions of its box), as a visitor points at it.
+const pointAt = (sel, n, fx = 0.5, fy = 0.5, steps = 10) => async (h) => {
+  const b = await h.frame.evaluate(({ s, i }) => {
+    const el = document.querySelectorAll(s)[i];
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  }, { s: sel, i: n });
+  if (b) await h.page.mouse.move(b.x + b.w * fx, b.y + b.h * fy, { steps });
+};
+const FLIP = '.lt-flip-card';
+const TILE = '[data-tilt]';
+const FAN = '.lt-fan-card';
 const ACTS = {
   'productPage-stage': [{ at: 500, run: swatch(1) }, { at: 1900, run: swatch(2) }],
   'hero-floating': [{ at: 0, run: sweep(1180, 640) }, { at: 1500, run: sweep(100, 160) }, { at: 3000, run: sweep(640, 400) }],
+  // LT-758 (round 4): the cards turn over one after another as the mouse passes over them.
+  'features-flip': [{ at: 0, run: pointAt(FLIP, 0) }, { at: 1200, run: pointAt(FLIP, 1) }, { at: 2400, run: pointAt(FLIP, 2) }, { at: 3600, run: async (h) => { await h.page.mouse.move(640, 1150, { steps: 6 }); } }],
+  // The mouse crossing the first two tiles (the picture's crop), corner to corner: each tilts toward it and
+  // settles as it leaves.
+  'features-tilt': [{ at: 0, run: pointAt(TILE, 0, 0.12, 0.12, 14) }, { at: 800, run: pointAt(TILE, 0, 0.9, 0.88, 14) }, { at: 1600, run: pointAt(TILE, 1, 0.12, 0.88, 14) }, { at: 2400, run: pointAt(TILE, 1, 0.9, 0.12, 14) }, { at: 3300, run: async (h) => { await h.page.mouse.move(640, 1150, { steps: 8 }); } }],
+  // After the pictures pop in, the mouse points at one and another: each stands straight in front, its words beside.
+  'features-fan': [{ at: 1500, run: pointAt(FAN, 2) }, { at: 2500, run: pointAt(FAN, 3) }, { at: 3300, run: pointAt(FAN, 1) }],
 };
+/** LT-758 (round 4): what the still picture shows of a look that answers a pointer: a card turned over, a tile tilted. */
+const BEFORE_STILL = {
+  'features-flip': [pointAt(FLIP, 1)],
+  'features-tilt': [pointAt(TILE, 1, 0.88, 0.12)],
+};
+/** LT-758 (round 4): a few degrees of tilt are lost at the picture's size: it is shot round the first two tiles. */
+const tilesCrop = async (h) => {
+  const boxes = await h.frame.evaluate((sel) => [...document.querySelectorAll(sel)].slice(0, 2).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  }), TILE);
+  if (!boxes.length) return null;
+  const x0 = Math.min(...boxes.map((b) => b.x)), y0 = Math.min(...boxes.map((b) => b.y));
+  const x1 = Math.max(...boxes.map((b) => b.x + b.w)), y1 = Math.max(...boxes.map((b) => b.y + b.h));
+  const pad = 40;
+  let w = Math.max(x1 - x0 + 2 * pad, (y1 - y0 + 2 * pad) * 1.6);
+  w = Math.min(w, W);
+  const hh = w / 1.6;
+  let x = (x0 + x1) / 2 - w / 2, y = (y0 + y1) / 2 - hh / 2;
+  x = Math.max(0, Math.min(W - w, x)); y = Math.max(0, Math.min(SECTION_H - hh, y));
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
+};
+/** LT-758 (round 4): an entrance that plays once, filmed from its start (the section drawn afresh: new block ids). */
+const REPLAY = ['features-fan'];
 /** LT-758: filmed in real time for longer (the rotating line: two turns). */
 // LT-758 (round 3): the notice's shine sweeps once every 5.6 s: one whole turn.
-const LONG = { 'headline-rotate': 5600, 'announcement-shine': 5600 };
+// LT-758 (round 4): the flip and tilt loops as long as their mouse's path, the fan's as its pop-in and pointing.
+const LONG = { 'headline-rotate': 5600, 'announcement-shine': 5600, 'features-flip': 4600, 'features-tilt': 4300, 'features-fan': 4200 };
 /** Time-lapses: how long to film for the usual number of frames. */
 // LT-758: the flowing lines drift over 20 to 35 s: filmed over 12 s; the floating pictures' loop as long as its sweep.
 const LAPSE = { 'hero-mesh': 9600, 'herobg-paths': 12000, 'hero-floating': 4400 };
@@ -330,7 +377,10 @@ const shootOne = async (h, lang, d, out) => {
     await h.page.waitForTimeout(1600);
     meta.height = Math.min(meta.height || SECTION_H, SECTION_H);
   }
+  for (const act of BEFORE_STILL[d.key] || []) await act(h);
+  if (BEFORE_STILL[d.key]) await h.page.waitForTimeout(900);
   if (d.kind === 'card') meta.crop = await cardCrop(h, d.value);
+  if (d.key === 'features-tilt') meta.crop = await tilesCrop(h);
   if (d.kind === 'headline') meta.crop = await wordsCrop(h);
   if (d.kind === 'notice') {
     await toNotice(h);
@@ -338,7 +388,7 @@ const shootOne = async (h, lang, d, out) => {
     meta.crop = await noticeCrop(h);
   }
   // What the picture is made of: the page's first screen, the section (up to SECTION_MAX), or the cards.
-  meta.clip = (d.kind === 'card' || d.kind === 'headline' || d.kind === 'notice') && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
+  meta.clip = (d.kind === 'card' || d.kind === 'headline' || d.kind === 'notice' || d.key === 'features-tilt') && meta.crop ? { x: meta.crop.x, y: meta.crop.y, width: meta.crop.w, height: meta.crop.h }
     : tall(d) ? { x: 0, y: 0, width: W, height: Math.max(1, Math.min(meta.height || H, SECTION_MAX)) }
     : { x: 0, y: 0, width: W, height: H };
   // LT-744: the pinned screen whole (its cards stand in its middle).
@@ -354,6 +404,10 @@ const shootOne = async (h, lang, d, out) => {
   await h.page.screenshot({ path: path.join(out, `${d.key}.png`), clip: meta.clip });
   // LT-758: an entrance that plays once is filmed from its start: the opening drawn afresh (new block ids).
   if (d.kind === 'headline' && d.moving && d.value !== 'rotate') await h.show(configOf(lang, d), 40);
+  if (REPLAY.includes(d.key)) {
+    await h.page.mouse.move(2, 2);
+    await h.show(configOf(lang, d), 40);
+  }
   if (d.moving) meta.anim = await frames(h, d, path.join(out, d.key), meta.clip);
   meta.errors = h.errors.slice(0, 3);
   fs.writeFileSync(path.join(out, `${d.key}.json`), JSON.stringify(meta, null, 1));

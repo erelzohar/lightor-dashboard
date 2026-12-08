@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HEADLINE_MOTIONS, PAID_BACKGROUNDS, PAID_LAYOUTS } from '../../utils/editorOptions';
+import { HEADLINE_MOTIONS, LOOPED_FREE, PAID_BACKGROUNDS, PAID_LAYOUTS } from '../../utils/editorOptions';
 import { PaidMark } from './MotionPlan';
 
 /**
@@ -15,15 +15,21 @@ import { PaidMark } from './MotionPlan';
 export const pictureGroup = (type: string): string =>
   type === 'portfolio' ? 'gallery' : type === 'testimonials' ? 'quote' : type;
 
+/** A group's list in a table, never an inherited name's ('toString' is no group). */
+const ownList = (table: Readonly<Record<string, readonly string[]>>, group: string): readonly string[] =>
+  (Object.prototype.hasOwnProperty.call(table, group) ? table[group] : undefined) ?? [];
+
 /**
  * The groups whose moving designs have a loop: a section's paid layouts, the hero's paid backdrops, and
  * (LT-758) every title motion but the plain one: the rotating line, and the marker and the words' entrance,
- * which play once on the site and are looped in their pictures.
+ * which play once on the site and are looped in their pictures. LT-758 (round 4): the free looks whose
+ * motion is the point (the cards that turn over, the tiles that tilt, the fanned pictures, the figures
+ * counting up), looped in their pictures too.
  */
 export const movesByItself = (group: string, value: string): boolean =>
   group === 'herobg' ? PAID_BACKGROUNDS.includes(value)
     : group === 'headline' ? value !== 'none' && Object.prototype.hasOwnProperty.call(HEADLINE_MOTIONS, value)
-    : (PAID_LAYOUTS[group] ?? []).includes(value);
+    : ownList(PAID_LAYOUTS, group).includes(value) || ownList(LOOPED_FREE, group).includes(value);
 
 /** Hebrew pictures for Hebrew, English for the rest (as the style pictures, LT-426). */
 export const designPicture = (group: string, value: string, language: string, loop = false): string =>

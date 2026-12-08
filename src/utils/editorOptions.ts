@@ -31,6 +31,8 @@ const OWN_NAMES: Record<string, Named> = {
     plain: { he: 'פס מודגש', en: 'Bold strip' },
     shine: { he: 'הודעה עם ברק', en: 'Shining notice' },
   },
+  // LT-758 (round 4): the highlights' pictures fanned ('fan' is also the opening's "מניפת תמונות").
+  features: { fan: { he: 'תמונות במניפה', en: 'Fanned pictures' } },
   // LT-610: the blog's section on the home page (Erel's pastes).
   blog: {
     latest: { he: 'הפוסטים האחרונים', en: 'Latest posts' },
@@ -234,6 +236,12 @@ export const PAID_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
 };
 // LT-758: the lines that flow by themselves (the still patterns are on every plan).
 export const PAID_BACKGROUNDS: readonly string[] = ['sonar', 'metal', 'paths'];
+/**
+ * LT-758 (round 4): free looks whose motion is the point, so their pictures are loops too: the highlights
+ * that turn over, tilt toward a mouse and fan their pictures (each moves only when touched or pointed at, or
+ * once as it comes into view: free designs).
+ */
+export const LOOPED_FREE: Readonly<Record<string, readonly string[]>> = { features: ['flip', 'tilt', 'fan'] };
 export const FREE_DEFAULTS: Readonly<Record<string, string>> = { hero: 'fullbleed', gallery: 'masonry', portfolio: 'masonry', products: 'well', features: 'tiles', contact: 'split', productPage: 'side', footer: 'columns', announcement: 'plain', button: 'solid' };
 export const isPaidDesign = (section: string, value: unknown): boolean =>
   typeof value === 'string' && (PAID_LAYOUTS[section] ?? []).includes(value);
@@ -357,6 +365,9 @@ export const LAYOUTS: Named = {
   // the highlights dealt like cards as the page scrolls; the footer the page slides up off.
   pendulum: { he: 'מטוטלת', en: 'Pendulum' },
   deal: { he: 'קלפים נחלקים', en: 'Dealt cards' },
+  // LT-758 (round 4): the highlights as cards that turn over to their words, and tiles that tilt toward a mouse.
+  flip: { he: 'כרטיס מתהפך', en: 'Flip cards' },
+  tilt: { he: 'כרטיס נוטה', en: 'Tilting cards' },
   curtain: { he: 'מסך עולה', en: 'Curtain' },
   quiet: { he: 'שקט', en: 'Quiet' },
   ticket: { he: 'כרטיס', en: 'Ticket' },
@@ -407,7 +418,8 @@ export const SECTIONS: Record<string, SectionDef> = {
     designToken: 'aboutLayout', visibleKey: 'about',
   },
   intro: { label: { he: 'אודות', en: 'About' }, variants: ['plain', 'manifesto', 'columns'] },
-  features: { label: { he: 'יתרונות', en: 'Highlights' }, variants: ['tiles', 'bento', 'band', 'wall', 'timeline', 'sticky', 'orbs', 'stack', 'deal'] },
+  // LT-758 (round 4): cards that turn over, tiles that tilt, pictures fanned (all three free).
+  features: { label: { he: 'יתרונות', en: 'Highlights' }, variants: ['tiles', 'bento', 'band', 'wall', 'timeline', 'sticky', 'orbs', 'stack', 'deal', 'flip', 'tilt', 'fan'] },
   visit: { label: { he: 'פרטי ביקור', en: 'Visit' } },
   portfolio: { label: { he: 'גלריה', en: 'Gallery' }, variants: GALLERY_LAYOUTS, designToken: 'portfolioLayout', visibleKey: 'portfolio' },
   gallery: { label: { he: 'גלריה', en: 'Gallery' }, variants: GALLERY_LAYOUTS },

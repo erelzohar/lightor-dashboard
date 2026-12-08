@@ -29,7 +29,8 @@ def frame_of(img, meta):
     """One shot as the 16:10 picture: the cards' crop, the page's first screen, or the section."""
     img = img.convert('RGB')
     kind = meta.get('kind')
-    if kind == 'card' or kind in PAGE_TOPS:
+    # LT-758 (round 4): a section shot round a part of it (the tilting tiles) is already the picture's shape.
+    if kind == 'card' or kind in PAGE_TOPS or meta.get('crop'):
         return img
     h = img.height
     if h <= H:
