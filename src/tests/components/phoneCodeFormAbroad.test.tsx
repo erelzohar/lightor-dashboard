@@ -218,3 +218,31 @@ describe('PhoneCodeForm for a number abroad (LT-677)', () => {
     expect(post).not.toHaveBeenCalled();
   });
 });
+
+describe('PhoneCodeForm in Canada (LT-760)', () => {
+  const toronto = () =>
+    vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'America/Toronto' }) } as unknown as Intl.DateTimeFormat);
+
+  it('starts on Canada on a Toronto device once Canada is open, and sends a Montreal number through the frame', async () => {
+    toronto();
+    setOpenAbroad(['US', 'CA']);
+    render(<PhoneCodeForm />);
+    expect(screen.getByTestId('phone-country')).toHaveAttribute('data-country', 'CA');
+    expect(phoneField()).toHaveAttribute('placeholder', '(416) 555-0123');
+    const posted = await toCodeStep('5145550123');
+    expect(posted).toHaveBeenCalledWith({ type: 'lt-code-send', phone: '+15145550123', lang: 'en' }, FRAME_ORIGIN);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('starts on Israel on a Toronto device while only the United States is open, and refuses a Toronto number', async () => {
+    toronto();
+    render(<PhoneCodeForm />);
+    expect(screen.getByTestId('phone-country')).toHaveAttribute('data-country', 'IL');
+    typePhone('+1 416 555 0123');
+    tapSend();
+    await waitFor(() => expect(phoneField().getAttribute('aria-invalid')).toBe('true'));
+    expect(screen.getByText('phoneInput.invalidAbroad')).toBeInTheDocument();
+    expect(frameRoot()).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+  });
+});

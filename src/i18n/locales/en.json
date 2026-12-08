@@ -249,6 +249,7 @@
       "currency": {
         "ILS": "Shekel",
         "USD": "US dollar",
+        "CAD": "Canadian dollar",
         "EUR": "Euro",
         "GBP": "Pound"
       },
@@ -1163,6 +1164,7 @@
       "saveMonths": "{{months}} months free",
       "bestValue": "Best value",
       "current": "Your current plan",
+      "inCAD": "in Canadian dollars",
       "includes": "What's included:",
       "rows": {
         "bookings": {
@@ -2958,9 +2960,11 @@
     "businessCodeHint": "To show a mobile number that is not yours on your site, confirm it with a code.",
     "invalidWorld": "Enter a valid phone number: an Israeli one, or with its country code (e.g. +1)",
     "countryUS": "United States (+1)",
+    "countryCA": "Canada (+1)",
     "names": {
       "IL": "Israel",
-      "US": "United States"
+      "US": "United States",
+      "CA": "Canada"
     },
     "chooseCountry": "Country",
     "invalidAbroad": "Enter a valid phone number for the country you chose",

@@ -23,6 +23,8 @@ export const HOME_COUNTRY = 'IL';
 export const PHONE_COUNTRY_DATA: Readonly<Record<string, { dialCode: string; placeholder: string }>> = {
   IL: { dialCode: '972', placeholder: '050-123-4567' },
   US: { dialCode: '1', placeholder: '(212) 555-0123' },
+  // LT-760: Canada shares +1 with the United States; libphonenumber tells them apart by the area code.
+  CA: { dialCode: '1', placeholder: '(416) 555-0123' },
 };
 
 /**
@@ -86,6 +88,19 @@ const US_ZONES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * LT-760: Canada's time zones (IANA names, the older links included), beside
+ * the `Canada/...` aliases below.
+ */
+const CA_ZONES: ReadonlySet<string> = new Set([
+  'America/St_Johns', 'America/Halifax', 'America/Glace_Bay', 'America/Moncton', 'America/Goose_Bay', 'America/Blanc-Sablon',
+  'America/Toronto', 'America/Montreal', 'America/Nipigon', 'America/Thunder_Bay', 'America/Iqaluit', 'America/Pangnirtung',
+  'America/Atikokan', 'America/Coral_Harbour', 'America/Winnipeg', 'America/Rainy_River', 'America/Rankin_Inlet',
+  'America/Resolute', 'America/Regina', 'America/Swift_Current', 'America/Edmonton', 'America/Cambridge_Bay',
+  'America/Yellowknife', 'America/Inuvik', 'America/Creston', 'America/Dawson_Creek', 'America/Fort_Nelson',
+  'America/Vancouver', 'America/Whitehorse', 'America/Dawson',
+]);
+
+/**
  * Where the device is, by its clock: the first guess at the country of a
  * new owner who has no phone yet (LT-677). The time zone, not the language:
  * many phones in Israel are set to English ("en-US"), and their owners are
@@ -100,6 +115,7 @@ export const deviceCountry = (): string | null => {
   }
   if (zone === 'Asia/Jerusalem' || zone === 'Asia/Tel_Aviv') return 'IL';
   if (US_ZONES.has(zone) || /^America\/(Indiana|Kentucky|North_Dakota)\//.test(zone) || /^US\//.test(zone)) return 'US';
+  if (CA_ZONES.has(zone) || /^Canada\//.test(zone)) return 'CA';
   return null;
 };
 

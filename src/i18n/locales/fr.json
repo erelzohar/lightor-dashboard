@@ -249,6 +249,7 @@
       "currency": {
         "ILS": "Shekel",
         "USD": "Dollar américain",
+        "CAD": "Dollar canadien",
         "EUR": "Euro",
         "GBP": "Livre sterling"
       },
@@ -1172,6 +1173,7 @@
       "saveMonths": "{{months}} mois offerts",
       "bestValue": "Meilleure offre",
       "current": "Votre forfait actuel",
+      "inCAD": "en dollars canadiens",
       "includes": "Ce qui est inclus :",
       "rows": {
         "bookings": {
@@ -2990,9 +2992,11 @@
     "businessCodeHint": "Pour afficher sur votre site un mobile qui n'est pas le vôtre, confirmez-le avec un code.",
     "invalidWorld": "Saisissez un numéro valide : israélien, ou avec son indicatif pays (ex. +1)",
     "countryUS": "États-Unis (+1)",
+    "countryCA": "Canada (+1)",
     "names": {
       "IL": "Israël",
-      "US": "États-Unis"
+      "US": "États-Unis",
+      "CA": "Canada"
     },
     "chooseCountry": "Pays",
     "invalidAbroad": "Saisissez un numéro de téléphone valide pour le pays choisi",

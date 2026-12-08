@@ -249,6 +249,7 @@
       "currency": {
         "ILS": "Séquel",
         "USD": "Dólar estadounidense",
+        "CAD": "Dólar canadiense",
         "EUR": "Euro",
         "GBP": "Libra esterlina"
       },
@@ -1172,6 +1173,7 @@
       "saveMonths": "{{months}} meses gratis",
       "bestValue": "Mejor valor",
       "current": "Tu plan actual",
+      "inCAD": "en dólares canadienses",
       "includes": "Qué incluye:",
       "rows": {
         "bookings": {
@@ -2990,9 +2992,11 @@
     "businessCodeHint": "Para mostrar en tu sitio un móvil que no es el tuyo, confírmalo con un código.",
     "invalidWorld": "Introduce un número válido: israelí, o con el prefijo del país (p. ej. +1)",
     "countryUS": "Estados Unidos (+1)",
+    "countryCA": "Canadá (+1)",
     "names": {
       "IL": "Israel",
-      "US": "Estados Unidos"
+      "US": "Estados Unidos",
+      "CA": "Canadá"
     },
     "chooseCountry": "País",
     "invalidAbroad": "Introduce un número de teléfono válido del país elegido",

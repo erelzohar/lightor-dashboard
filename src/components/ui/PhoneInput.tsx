@@ -51,6 +51,19 @@ const UnitedStatesFlag: React.FC = () => (
   </svg>
 );
 
+// LT-760: red bands at the sides, the maple leaf in the white square between them.
+const CanadaFlag: React.FC = () => (
+  <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" focusable="false" className="rounded-[3px] ring-1 ring-black/10 dark:ring-white/15 shrink-0">
+    <rect width="22" height="16" fill="#fff" />
+    <rect width="5.5" height="16" fill="#d52b1e" />
+    <rect x="16.5" width="5.5" height="16" fill="#d52b1e" />
+    <path
+      fill="#d52b1e"
+      d="M11 3.2 L11.75 4.7 L12.7 4.3 L12.35 6.9 L13.45 5.75 L13.75 6.55 L15.1 6.3 L14.6 7.85 L15.2 8.15 L13.2 9.85 L13.45 10.75 L11.3 10.45 L11.35 12.6 L10.65 12.6 L10.7 10.45 L8.55 10.75 L8.8 9.85 L6.8 8.15 L7.4 7.85 L6.9 6.3 L8.25 6.55 L8.55 5.75 L9.65 6.9 L9.3 4.3 L10.25 4.7 Z"
+    />
+  </svg>
+);
+
 const ISRAEL: PhoneCountry = {
   code: HOME_COUNTRY,
   dialCode: PHONE_COUNTRY_DATA.IL.dialCode,
@@ -70,6 +83,14 @@ const CHIPS: Readonly<Record<string, PhoneCountry>> = {
     labelKey: 'phoneInput.names.US',
     placeholder: PHONE_COUNTRY_DATA.US.placeholder,
     flag: <UnitedStatesFlag />,
+  },
+  CA: {
+    code: 'CA',
+    dialCode: PHONE_COUNTRY_DATA.CA.dialCode,
+    nameKey: 'phoneInput.countryCA',
+    labelKey: 'phoneInput.names.CA',
+    placeholder: PHONE_COUNTRY_DATA.CA.placeholder,
+    flag: <CanadaFlag />,
   },
 };
 
@@ -99,8 +120,8 @@ const offeredCountryOf = (value: string | null | undefined, codes: readonly stri
  * The offered country a number being typed with "+" belongs to, as far as it
  * can be told: its own country when that one is offered, else the first
  * offered one with its calling code ("+1" is the United States' chip, also
- * for a Canadian number, which the field then refuses under it). Null leaves
- * the chip where it is.
+ * for a Canadian number while Canada is not offered, which the field then
+ * refuses under it). Null leaves the chip where it is.
  */
 const typedCountryOf = (text: string, countries: readonly PhoneCountry[], current: PhoneCountry): string | null => {
   const typer = new AsYouType();
@@ -110,6 +131,16 @@ const typedCountryOf = (text: string, countries: readonly PhoneCountry[], curren
   const calling = typer.getCallingCode();
   if (!calling || current.dialCode === calling) return null;
   return countries.find((c) => c.dialCode === calling)?.code ?? null;
+};
+
+/**
+ * LT-760: the country a whole number written locally under `code` is in
+ * fact: +1 is the United States' and Canada's, told apart by the area code
+ * ("416 555 0123" under the US chip is Canada's). Null while it is no number.
+ */
+const localNumberCountryOf = (text: string, code: string): string | null => {
+  const e164 = toE164(text, code);
+  return (e164 && parsePhoneNumberFromString(e164)?.country) || null;
 };
 
 /**
@@ -309,6 +340,17 @@ const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
         const typed = typedCountryOf(formatted, countries, country);
         if (typed && typed !== code) {
           code = typed;
+          formatted = formatTyped(raw, code);
+          setCountryCode(code);
+        }
+      }
+      // LT-760: a whole number written locally under a chip abroad is the
+      // country it is in fact (+1 is two countries): the chip follows it when
+      // that one is offered; when it is not, the field refuses the number.
+      if (several && code !== HOME_COUNTRY && !formatted.startsWith('+')) {
+        const own = localNumberCountryOf(formatted, code);
+        if (own && own !== code && codes.includes(own)) {
+          code = own;
           formatted = formatTyped(raw, code);
           setCountryCode(code);
         }

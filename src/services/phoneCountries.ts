@@ -50,6 +50,9 @@ export const setOpenAbroad = (list: unknown): void => {
         (code) => code !== HOME_COUNTRY && code in PHONE_COUNTRY_DATA
       )
     : [];
+  // LT-760: in this app's own order (the United States, then Canada), whatever order the API lists them in.
+  const order = Object.keys(PHONE_COUNTRY_DATA);
+  codes.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   if (codes.join() === state.abroad.join()) return;
   change({ abroad: codes.length ? Object.freeze(codes) : NONE });
 };

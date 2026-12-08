@@ -48,7 +48,7 @@ const openList = () => {
   fireEvent.click(chip());
   return screen.getByRole('listbox');
 };
-const pick = (code: 'IL' | 'US') => {
+const pick = (code: 'IL' | 'US' | 'CA') => {
   const list = openList();
   fireEvent.click(within(list).getByText(`phoneInput.names.${code}`));
 };
@@ -315,5 +315,66 @@ describe('PhoneInput with a country open abroad (LT-677)', () => {
       expect(chip()).toHaveAttribute('data-country', 'IL');
       expect(field()).toHaveValue('050-12');
     });
+  });
+});
+
+describe('PhoneInput with Canada open too (LT-760)', () => {
+  const openBoth = () => setOpenAbroad(['CA', 'US']);
+
+  it('lists Israel, the United States and Canada, in that order, with the Canadian placeholder', () => {
+    openBoth();
+    render(<Harness />);
+    const options = within(openList()).getAllByRole('option');
+    expect(options.map((o) => o.getAttribute('data-value'))).toEqual(['IL', 'US', 'CA']);
+    expect(options[2]).toHaveTextContent('phoneInput.names.CA');
+    expect(options[2]).toHaveTextContent('+1');
+    fireEvent.click(within(screen.getByRole('listbox')).getByText('phoneInput.names.CA'));
+    expect(chip()).toHaveAttribute('data-country', 'CA');
+    expect(field()).toHaveAttribute('placeholder', '(416) 555-0123');
+  });
+
+  it.each([
+    ['+1 416 555 0123', '+14165550123', 'CA'],
+    ['+1 514 555 0123', '+15145550123', 'CA'],
+    ['+1 212 555 0123', '+12125550123', 'US'],
+  ])('takes %j typed with its "+" as %s under the %s chip', (typed, e164, country) => {
+    openBoth();
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    type(typed);
+    expect(onChange).toHaveBeenLastCalledWith(e164, { valid: true, kind: null });
+    expect(chip()).toHaveAttribute('data-country', country);
+  });
+
+  it('moves the chip to the country a number written locally is in fact, both ways', () => {
+    openBoth();
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    pick('US');
+    type('4165550123');
+    expect(onChange).toHaveBeenLastCalledWith('+14165550123', { valid: true, kind: null });
+    expect(chip()).toHaveAttribute('data-country', 'CA');
+    type('2125550123');
+    expect(onChange).toHaveBeenLastCalledWith('+12125550123', { valid: true, kind: null });
+    expect(chip()).toHaveAttribute('data-country', 'US');
+  });
+
+  it('shows a stored Canadian number under its own chip, nationally', () => {
+    openBoth();
+    render(<Harness initial="+15145550123" />);
+    expect(chip()).toHaveAttribute('data-country', 'CA');
+    expect(field().value).toBe('(514) 555-0123');
+  });
+
+  it('refuses a Canadian number written locally under the US chip while only the United States is open', () => {
+    setOpenAbroad(['US']);
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    pick('US');
+    type('5145550123');
+    expect(onChange).toHaveBeenLastCalledWith('+15145550123', { valid: false, kind: null });
+    expect(chip()).toHaveAttribute('data-country', 'US');
+    fireEvent.blur(field());
+    expect(screen.getByText('phoneInput.invalidAbroad')).toBeInTheDocument();
   });
 });

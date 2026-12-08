@@ -52,6 +52,41 @@ describe('phone helpers abroad (LT-677)', () => {
     expect(isAbroadPhone('nothing')).toBe(false);
   });
 
+  describe('Canada (LT-760)', () => {
+    it.each([
+      ['(416) 555-0123', 'CA', '+14165550123'],
+      ['514 555 0123', 'CA', '+15145550123'],
+      // Written locally under the US chip it is still Canada's number.
+      ['416 555 0123', 'US', '+14165550123'],
+      ['+1 514 555 0123', 'IL', '+15145550123'],
+      ['(212) 555-0123', 'CA', '+12125550123'],
+    ])('reads %j in %s as %j', (raw, country, e164) => {
+      expect(toE164(raw, country)).toBe(e164);
+    });
+
+    it('names Toronto and Montreal Canada', () => {
+      expect(phoneCountryOf('+14165550123')).toBe('CA');
+      expect(phoneCountryOf('+15145550123')).toBe('CA');
+      expect(isAbroadPhone('+15145550123')).toBe(true);
+    });
+
+    it('takes a Canadian number only once Canada is open', () => {
+      expect(openAbroadE164('+14165550123', ['US', 'CA'])).toBe('+14165550123');
+      expect(openAbroadE164('+15145550123', ['CA'])).toBe('+15145550123');
+      expect(openAbroadE164('+12125550123', ['CA'])).toBeNull();
+      expect(checkPhone('+14165550123', 'mobile', ['US', 'CA'])).toEqual({ valid: true, kind: null });
+      expect(checkPhone('416 555 0123', 'any', ['US', 'CA'], 'US')).toEqual({ valid: true, kind: null });
+      expect(checkPhone('(212) 555-0123', 'mobile', ['US', 'CA'], 'CA')).toEqual({ valid: true, kind: null });
+      // Only the United States open: refused, written either way.
+      expect(checkPhone('+15145550123', 'mobile', ['US']).valid).toBe(false);
+      expect(checkPhone('514 555 0123', 'any', ['US'], 'US').valid).toBe(false);
+    });
+
+    it('shows a Canadian number internationally', () => {
+      expect(formatPhoneForDisplay('+14165550123')).toBe('+1 416 555 0123');
+    });
+  });
+
   it('knows a number of an open country, in E.164', () => {
     expect(openAbroadE164('+1 (212) 555-0123', ['US'])).toBe('+12125550123');
     // Canada shares +1 and is not open.
@@ -110,7 +145,25 @@ describe('phone helpers abroad (LT-677)', () => {
       ['America/Los_Angeles', 'US'],
       ['America/Indiana/Indianapolis', 'US'],
       ['Pacific/Honolulu', 'US'],
-      ['America/Toronto', null],
+      // LT-760 (flipped deliberately): Canada's zones name Canada; they named no country before.
+      ['America/Toronto', 'CA'],
+      ['America/Montreal', 'CA'],
+      ['America/Vancouver', 'CA'],
+      ['America/Edmonton', 'CA'],
+      ['America/Winnipeg', 'CA'],
+      ['America/Regina', 'CA'],
+      ['America/Halifax', 'CA'],
+      ['America/St_Johns', 'CA'],
+      ['America/Moncton', 'CA'],
+      ['America/Whitehorse', 'CA'],
+      ['America/Yellowknife', 'CA'],
+      ['America/Iqaluit', 'CA'],
+      ['Canada/Eastern', 'CA'],
+      ['Canada/Pacific', 'CA'],
+      // The US set is as it was: Detroit, across the river from Windsor, is American.
+      ['America/Detroit', 'US'],
+      ['US/Eastern', 'US'],
+      ['America/Mexico_City', null],
       ['Europe/London', null],
       ['', null],
     ])('reads %j as %j', (timeZone, country) => {
