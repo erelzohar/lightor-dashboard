@@ -144,3 +144,23 @@ describe('Settings: the currency', () => {
     expect(sentPayload()).not.toHaveProperty('currency');
   });
 });
+
+describe('Settings: the Canadian dollar (LT-760)', () => {
+  it('is offered beside the US dollar, told apart by its name, and saved', async () => {
+    render(<Settings />);
+    openSiteTab();
+    const radios = screen.getAllByRole('radio').filter((el) => el.getAttribute('data-testid')?.startsWith('currency-'));
+    expect(radios.map((el) => el.getAttribute('data-testid'))).toEqual([
+      'currency-ILS', 'currency-USD', 'currency-CAD', 'currency-EUR', 'currency-GBP',
+    ]);
+    expect(currencyCard('CAD')).toHaveTextContent('$');
+    expect(currencyCard('CAD')).toHaveTextContent('settings.site.currency.CAD');
+    expect(currencyCard('USD')).toHaveTextContent('settings.site.currency.USD');
+
+    fireEvent.click(currencyCard('CAD'));
+    expect(currencyCard('CAD')).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(await screen.findByText('common.save'));
+    await waitFor(() => expect(updateWebConfig).toHaveBeenCalledTimes(1));
+    expect(sentPayload().currency).toBe('CAD');
+  });
+});

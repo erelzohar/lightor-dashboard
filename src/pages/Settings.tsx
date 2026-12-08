@@ -1146,7 +1146,8 @@ const Settings: React.FC = () => {
               titleId="site-currency-title"
               description={t('settings.site.currencyHelp')}
             >
-              <div role="radiogroup" aria-labelledby="site-currency-title" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {/* LT-760: five, the Canadian dollar beside the American one: its name tells the two "$" apart. */}
+              <div role="radiogroup" aria-labelledby="site-currency-title" className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {CURRENCIES.map((code) => {
                   const selected = currencyOf(localWebConfig.currency) === code;
                   return (

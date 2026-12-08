@@ -103,13 +103,13 @@ export interface MyEntitlements {
     extraAgorot: number | null;
     /**
      * LT-695: the same price in every currency it is sold in, in minor units
-     * ({ ILS: 35, USD: 17 }); null while nothing is charged. Absent on an older API.
+     * ({ ILS: 35, USD: 17, CAD: 15 }, LT-760); null while nothing is charged. Absent on an older API.
      */
     extraPrices?: Record<string, number> | null;
   };
   /**
    * LT-695: the country the business is in (its business phone's: "IL",
-   * "US"); the plans' prices and the checkout are asked for it. Null with no
+   * "US", "CA" since LT-760); the plans' prices and the checkout are asked for it. Null with no
    * business phone; absent on an older API.
    */
   billingCountry?: string | null;

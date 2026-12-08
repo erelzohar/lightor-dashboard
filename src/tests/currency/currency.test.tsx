@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import webConfigReducer from '../../store/slices/webConfigSlice';
-import { currencyOf, currencySymbol } from '../../utils/currency';
+import { CURRENCIES, currencyOf, currencySymbol, formatMoney, plainDollarAffixes } from '../../utils/currency';
 import { useCurrencySymbol } from '../../hooks/useCurrencySymbol';
 import IncomeStats from '../../components/dashboard/IncomeStats';
 
@@ -55,5 +55,59 @@ describe('the business currency (LT-395)', () => {
     expect(screen.getAllByText(/^\$45$/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/₪/)).toBeNull();
     vi.useRealTimers();
+  });
+});
+
+/** LT-760 (Erel 2026-12-08): a Canadian dollar is written with a plain "$", never "CA$". */
+describe('the Canadian dollar (LT-760)', () => {
+  const LOCALES = ['he-IL', 'en-GB', 'ar', 'fr', 'es'];
+
+  it('is a site currency, beside the US dollar, with a plain "$"', () => {
+    expect(CURRENCIES).toEqual(['ILS', 'USD', 'CAD', 'EUR', 'GBP']);
+    expect(currencyOf('cad')).toBe('CAD');
+    expect(currencySymbol('CAD')).toBe('$');
+  });
+
+  it.each(LOCALES)('writes CAD in %s in the shape USD has there, with "$" alone', (locale) => {
+    for (const [amount, options] of [
+      [39, { maximumFractionDigits: 0 }],
+      [389, { maximumFractionDigits: 0 }],
+      [0.15, {}],
+      [4.4, { minimumFractionDigits: 2 }],
+    ] as const) {
+      const cad = formatMoney(amount, 'CAD', locale, options);
+      expect(cad).not.toMatch(/CA|CAD|US/);
+      expect(cad).toContain('$');
+      // The same characters as the US dollar's, but for its "US$" in Arabic.
+      expect(cad).toBe(formatMoney(amount, 'USD', locale, options).replace('US$', '$'));
+    }
+  });
+
+  it('writes "$39", "$389" and "$0.15" in English', () => {
+    expect(formatMoney(39, 'CAD', 'en-GB', { maximumFractionDigits: 0 })).toBe('$39');
+    expect(formatMoney(389, 'CAD', 'en-GB', { maximumFractionDigits: 0 })).toBe('$389');
+    expect(formatMoney(0.15, 'CAD', 'en-GB')).toBe('$0.15');
+  });
+
+  it('leaves every other currency exactly as Intl writes it', () => {
+    for (const locale of LOCALES) {
+      for (const currency of ['ILS', 'USD', 'EUR']) {
+        expect(formatMoney(35, currency, locale)).toBe(
+          new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(35)
+        );
+      }
+    }
+  });
+
+  it("gives a CAD price's sides for an animated number, and none for other currencies", () => {
+    expect(plainDollarAffixes('CAD', 'en-GB')).toEqual({ prefix: '$', suffix: '' });
+    expect(plainDollarAffixes('CAD', 'fr')?.suffix.trim()).toBe('$');
+    for (const locale of LOCALES) {
+      const sides = plainDollarAffixes('CAD', locale);
+      expect(`${sides?.prefix}${sides?.suffix}`).not.toMatch(/CA/);
+    }
+    expect(plainDollarAffixes('USD', 'en-GB')).toBeNull();
+    expect(plainDollarAffixes('ILS', 'he-IL')).toBeNull();
+    expect(plainDollarAffixes(null, 'he-IL')).toBeNull();
   });
 });

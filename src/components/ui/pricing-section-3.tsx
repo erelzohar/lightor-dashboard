@@ -7,6 +7,7 @@ import { cn } from '../../lib/utils';
 import { PLAN_NAMES, type PaidPlan, type UpgradePlan } from '../../services/paddleApi';
 import { PLAN_ROW_HAS, type PLAN_ROWS } from '../account/PlanCompare';
 import { VerticalCutReveal } from './vertical-cut-reveal';
+import { plainDollarAffixes } from '../../utils/currency';
 
 /**
  * LT-512 (Erel 2026-11-01): the plans in the shape of 21st.dev's
@@ -147,14 +148,27 @@ const PricingSection: React.FC<PricingSectionProps> = ({
   const yearly = offer('plus', 'year')?.amount;
   const monthsFree = monthly && yearly ? Math.round(12 - yearly / monthly) : 0;
 
-  const price = (amount: number) => (
-    <NumberFlow
-      value={amount}
-      locales={locale}
-      format={{ style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }}
-      className="text-4xl font-semibold"
-    />
-  );
+  // LT-760: a Canadian dollar is drawn as a bare number between a plain "$"
+  // and the rest of the locale's shape ("$39", "39 $"), never "CA$".
+  const plainDollar = plainDollarAffixes(currency, locale);
+  const price = (amount: number) =>
+    plainDollar ? (
+      <NumberFlow
+        value={amount}
+        locales={locale}
+        format={{ minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }}
+        prefix={plainDollar.prefix}
+        suffix={plainDollar.suffix}
+        className="text-4xl font-semibold"
+      />
+    ) : (
+      <NumberFlow
+        value={amount}
+        locales={locale}
+        format={{ style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }}
+        className="text-4xl font-semibold"
+      />
+    );
 
   const card = (column: Column, order: number) => {
     const chosen = column === 'free' ? undefined : offer(column, shown);
@@ -203,6 +217,15 @@ const PricingSection: React.FC<PricingSectionProps> = ({
               </span>
             )}
           </div>
+          {/* LT-760 (Erel 2026-12-08): the "$" of a Canadian price says which dollar in one small line, on the cards only. */}
+          {plainDollar && (
+            <p
+              data-testid="pricing-currency-note"
+              className={cn('mt-0.5 text-xs', highlighted ? 'text-white' : 'text-gray-600 dark:text-gray-300')}
+            >
+              {t('billing.pricing.inCAD')}
+            </p>
+          )}
           <p className={cn('mt-2 text-sm lg:min-h-10', highlighted ? 'text-white' : 'text-gray-600 dark:text-gray-300')}>
             {t(`billing.pricing.desc.${column}`)}
           </p>

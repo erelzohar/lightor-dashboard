@@ -38,6 +38,7 @@ import { STORE_SUBSCRIPTIONS_URL } from '../../lib/storeLinks';
 import StorePlans from './StorePlans';
 import { lazyOr } from '../../lib/lazyOr';
 import { useBusinessFormats } from '../../hooks/useBusinessFormats';
+import { formatMoney } from '../../utils/currency';
 import { lightorPageUrl } from '../../i18n/language';
 
 // Activation is webhook-driven, so after a completed checkout the server is
@@ -447,7 +448,8 @@ const BillingSection: React.FC<BillingSectionProps> = ({ leadsSite = false }) =>
   const money = (amount: number, currency: string) => {
     try {
       // The narrow sign: "$" for dollars in every language (never "US$"); "₪" is the same either way.
-      return new Intl.NumberFormat(fmt.numberLocale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount);
+      // LT-760: a Canadian dollar is a plain "$" too (formatMoney), never "CA$".
+      return formatMoney(amount, currency, fmt.numberLocale);
     } catch {
       return `${amount} ${currency}`;
     }
@@ -482,12 +484,9 @@ const BillingSection: React.FC<BillingSectionProps> = ({ leadsSite = false }) =>
     const floor = meterPrice?.floor ?? (meterPrice?.currency === 'ILS' ? 1000 : null);
     if (!meterPrice || !floor) return '';
     try {
-      return new Intl.NumberFormat(fmt.numberLocale, {
-        style: 'currency',
-        currency: meterPrice.currency,
-        currencyDisplay: 'narrowSymbol',
+      return formatMoney(floor / 100, meterPrice.currency, fmt.numberLocale, {
         minimumFractionDigits: floor % 100 === 0 ? 0 : 2,
-      }).format(floor / 100);
+      });
     } catch {
       return `${floor / 100} ${meterPrice.currency}`;
     }

@@ -1000,3 +1000,91 @@ describe('BillingSection for a business in the United States (LT-695)', () => {
     );
   });
 });
+
+/**
+ * LT-760: a business in Canada sees and pays Canadian dollars, written with a
+ * plain "$" (Erel 2026-12-08); a small line on the plan cards says which dollar.
+ */
+describe('BillingSection for a business in Canada (LT-760)', () => {
+  const canadian = () =>
+    vi.mocked(fetchUpgradePlans).mockResolvedValueOnce([
+      { plan: 'plus', priceId: 'plus_m', productName: 'Plus', formatted: 'CA$39.00', amount: 39, currency: 'CAD', interval: 'month' },
+      { plan: 'plus', priceId: 'plus_y', productName: 'Plus', formatted: 'CA$389.00', amount: 389, currency: 'CAD', interval: 'year' },
+      { plan: 'pro', priceId: 'pro_m', productName: 'Pro', formatted: 'CA$52.00', amount: 52, currency: 'CAD', interval: 'month' },
+      { plan: 'pro', priceId: 'pro_y', productName: 'Pro', formatted: 'CA$519.00', amount: 519, currency: 'CAD', interval: 'year' },
+    ]);
+  const inCanada = (terms: Record<string, unknown> = {}): Record<string, unknown> => ({
+    ...freeEntitlements(),
+    billingCountry: 'CA',
+    bookingTerms: { included: 500, plusIncluded: 200, extraAgorot: 35, extraPrices: { ILS: 35, USD: 17, CAD: 15 }, ...terms },
+  });
+
+  beforeEach(() => {
+    authState.subscription = { status: 'free' };
+    vi.mocked(fetchUpgradePlans).mockClear();
+    t.mockClear();
+  });
+
+  it('asks Paddle for the Canadian prices, prices an extra booking "$0.15", and says "Canadian dollars" on each card', async () => {
+    entitlementsState.data = inCanada();
+    canadian();
+    render(<BillingSection />);
+    expect(await screen.findByTestId('plan-booking-terms')).toBeInTheDocument();
+    expect(fetchUpgradePlans).toHaveBeenCalledWith('CA');
+    expect(t).toHaveBeenCalledWith('billing.planBookingTerms', { included: 500, price: '$0.15' });
+    expect(t).not.toHaveBeenCalledWith('billing.planBookingTerms', expect.objectContaining({ price: expect.stringMatching(/₪|CA|0\.17/) }));
+    // The free card and the two paid ones.
+    expect(await screen.findAllByTestId('pricing-currency-note')).toHaveLength(3);
+    for (const note of screen.getAllByTestId('pricing-currency-note')) expect(note).toHaveTextContent('billing.pricing.inCAD');
+  });
+
+  it('names no price where no extra booking is sold in Canadian dollars, never the shekel or US one', async () => {
+    entitlementsState.data = inCanada({ extraPrices: { ILS: 35, USD: 17 } });
+    canadian();
+    render(<BillingSection />);
+    expect(await screen.findByTestId('plan-booking-terms')).toBeInTheDocument();
+    expect(t).toHaveBeenCalledWith('billing.planBookingTermsNoPrice', { included: 500 });
+    expect(t).not.toHaveBeenCalledWith('billing.planBookingTerms', expect.anything());
+  });
+
+  it('a Canadian subscriber reads "$0.15" and the "$4.40" floor beside the switch', async () => {
+    authState.subscription = { status: 'active', customerId: 'ctm_1', nextBillDate: '2026-11-05' };
+    entitlementsState.data = {
+      plan: 'pro', limits: { monthlyAppointments: null }, usage: { appointmentsThisMonth: 0 }, pilot: null, billingCountry: 'CA',
+      bookingTerms: { included: 500, plusIncluded: 200, extraAgorot: 35, extraPrices: { ILS: 35, USD: 17, CAD: 15 } },
+      bookings: {
+        kind: 'plus', used: 120, included: 500,
+        periodStart: '2026-10-05T10:00:00.000Z', periodEnd: '2026-11-05T10:00:00.000Z',
+        extraAgorot: null, extraPrice: { amount: 15, currency: 'CAD', floor: 440 },
+        extras: { chosen: true, on: false, blockedBy: 'trialing', changedAt: null, closed: false },
+      },
+    };
+    canadian();
+    render(<BillingSection />);
+    expect(await screen.findByTestId('bookings-meter')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(t).toHaveBeenCalledWith('billing.extras.confirmOnBody', { included: 500, price: '$0.15', floor: '$4.40' })
+    );
+  });
+
+  it('puts no such line on dollar or shekel cards', async () => {
+    entitlementsState.data = { ...inCanada(), billingCountry: 'US' };
+    vi.mocked(fetchUpgradePlans).mockResolvedValueOnce([
+      { plan: 'plus', priceId: 'plus_m', productName: 'Plus', formatted: '$29.00', amount: 29, currency: 'USD', interval: 'month' },
+      { plan: 'pro', priceId: 'pro_m', productName: 'Pro', formatted: '$49.00', amount: 49, currency: 'USD', interval: 'month' },
+    ]);
+    const { unmount } = render(<BillingSection />);
+    expect(await screen.findByTestId('pricing-card-pro')).toBeInTheDocument();
+    expect(screen.queryByTestId('pricing-currency-note')).toBeNull();
+    unmount();
+
+    entitlementsState.data = { ...inCanada(), billingCountry: 'IL' };
+    vi.mocked(fetchUpgradePlans).mockResolvedValueOnce([
+      { plan: 'pro', priceId: 'pro_m', productName: 'Pro', formatted: '₪119.00', amount: 119, currency: 'ILS', interval: 'month' },
+    ]);
+    render(<BillingSection />);
+    expect(await screen.findByTestId('pricing-card-pro')).toBeInTheDocument();
+    expect(screen.queryByTestId('pricing-currency-note')).toBeNull();
+    expect(t).not.toHaveBeenCalledWith('billing.pricing.inCAD');
+  });
+});

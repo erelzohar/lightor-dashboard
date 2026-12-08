@@ -53,3 +53,32 @@ describe('extra booking price (LT-695)', () => {
     expect(checkoutCountry(undefined)).toBeNull();
   });
 });
+
+/** LT-760: Canadian dollars flow the same way, with no shekel or US-dollar fallback. */
+describe('extra booking price in Canadian dollars (LT-760)', () => {
+  const terms = { included: 500, extraAgorot: 35, extraPrices: { ILS: 35, USD: 17, CAD: 15 } };
+
+  it('beside CAD plans it is the CAD price', () => {
+    expect(offerExtraPrice(terms, 'CAD')).toEqual({ amount: 15, currency: 'CAD' });
+    // The other currencies are what they were.
+    expect(offerExtraPrice(terms, 'USD')).toEqual({ amount: 17, currency: 'USD' });
+    expect(offerExtraPrice(terms, 'ILS')).toEqual({ amount: 35, currency: 'ILS' });
+  });
+
+  it('CAD plans with no CAD price name no price, never the shekel or the US-dollar one', () => {
+    expect(offerExtraPrice({ included: 500, extraAgorot: 35, extraPrices: { ILS: 35, USD: 17 } }, 'CAD')).toBeNull();
+    expect(offerExtraPrice({ included: 500, extraAgorot: 35 }, 'CAD')).toBeNull();
+  });
+
+  it("a Canadian subscriber's price is the subscription's own, with its floor", () => {
+    expect(meterExtraPrice(meter({ extraAgorot: 35, extraPrice: { amount: 15, currency: 'CAD', floor: 440 } }))).toEqual({
+      amount: 15,
+      currency: 'CAD',
+      floor: 440,
+    });
+  });
+
+  it("the checkout's country is Canada's for a Canadian business", () => {
+    expect(checkoutCountry('CA')).toBe('CA');
+  });
+});

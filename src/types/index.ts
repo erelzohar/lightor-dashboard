@@ -263,7 +263,7 @@ export interface WebConfig {
    */
   timeZone?: string;
   /** LT-395: the money its prices and income are in; none on older sites (shekels). Read through utils/currency. */
-  currency?: 'ILS' | 'USD' | 'EUR' | 'GBP';
+  currency?: 'ILS' | 'USD' | 'CAD' | 'EUR' | 'GBP';
   /** LT-453: what the site is - a main category and a sub-category's key (services/categoriesApi). */
   category?: SiteCategory | null;
   /** LT-453: a few search terms in the site's language. */
