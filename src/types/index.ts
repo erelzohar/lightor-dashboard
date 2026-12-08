@@ -40,6 +40,8 @@ export interface NavbarConfig {
   visible: boolean;
   darkMode: boolean;
   languageSwitcher: boolean;
+  /** LT-758 (round 6): the "open now" badge beside the business name, the owner's choice; absent = off. */
+  openNow?: boolean;
 }
 
 export interface HeroConfig {

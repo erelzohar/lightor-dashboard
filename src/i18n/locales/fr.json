@@ -2528,6 +2528,11 @@
       "hint": "Deux photos de la même chose. Les visiteurs glissent la ligne entre elles pour comparer.",
       "incomplete": "Une paire sans ses deux photos n'apparaîtra pas sur le site.",
       "gallery": "Cette section montre pour l'instant les deux premières photos de la galerie. Ajoutez votre propre paire pour montrer un vrai avant/après."
+    },
+    "openNow": {
+      "label": "Badge Ouvert maintenant",
+      "hint": "À côté du nom de l'entreprise : si elle est ouverte maintenant et jusqu'à quand, selon ses horaires",
+      "addHours": "Ajouter des horaires"
     }
   },
   "lighty": {

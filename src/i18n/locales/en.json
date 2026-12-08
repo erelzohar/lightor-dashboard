@@ -2503,6 +2503,11 @@
       "hint": "Two pictures of the same thing. Visitors drag the line between them to compare.",
       "incomplete": "A pair without both pictures will not show on the site.",
       "gallery": "This section now shows the gallery's first two photos. Add a pair of your own to show a real before and after."
+    },
+    "openNow": {
+      "label": "Open-now badge",
+      "hint": "Beside the business name: whether you're open now and until when, by your opening hours",
+      "addHours": "Add opening hours"
     }
   },
   "lighty": {

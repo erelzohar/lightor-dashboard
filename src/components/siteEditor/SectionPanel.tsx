@@ -17,6 +17,7 @@ import { fieldLabel, vocabLang } from './labels';
 import DesignChoices, { pictureGroup } from './DesignChoices';
 import HeadlineChoices from './HeadlineChoices';
 import BeforeAfterPairs from './BeforeAfterPairs';
+import OpenNowSwitch from './OpenNowSwitch';
 
 interface SectionPanelProps<T> {
   config: T;
@@ -129,6 +130,9 @@ function SectionPanel<T>({ config, section, sectionType, fields, onUpdate, onSel
           <ToggleSwitch checked={visible} onChange={setVisible} ariaLabel={t('siteEditor.section.visible')} />
         </div>
       )}
+
+      {/* LT-758 (round 6): the "open now" badge beside the business name, in the bar while it shows. */}
+      {type === 'navbar' && visible && <OpenNowSwitch config={config} onUpdate={onUpdate} />}
 
       {/* LT-320: the gallery's own action — a photo from the phone or the computer. */}
       {onAddPhoto && (type === 'gallery' || type === 'portfolio') && <AddPhotoButton onAdded={onAddPhoto} />}

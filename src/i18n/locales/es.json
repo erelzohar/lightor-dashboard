@@ -2528,6 +2528,11 @@
       "hint": "Dos fotos de lo mismo. Los visitantes arrastran la línea entre ellas para comparar.",
       "incomplete": "Un par sin sus dos fotos no aparecerá en el sitio.",
       "gallery": "Ahora esta sección muestra las dos primeras fotos de la galería. Añade un par propio para mostrar un antes y después real."
+    },
+    "openNow": {
+      "label": "Etiqueta Abierto ahora",
+      "hint": "Junto al nombre del negocio: si está abierto ahora y hasta cuándo, según su horario",
+      "addHours": "Añadir horario"
     }
   },
   "lighty": {
