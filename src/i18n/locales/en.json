@@ -2510,6 +2510,10 @@
       "label": "Open-now badge",
       "hint": "Beside the business name: whether you're open now and until when, by your opening hours",
       "addHours": "Add opening hours"
+    },
+    "designs": {
+      "more": "More designs",
+      "back": "Previous designs"
     }
   },
   "lighty": {

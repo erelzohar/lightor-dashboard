@@ -2535,6 +2535,10 @@
       "label": "Badge Ouvert maintenant",
       "hint": "À côté du nom de l'entreprise : si elle est ouverte maintenant et jusqu'à quand, selon ses horaires",
       "addHours": "Ajouter des horaires"
+    },
+    "designs": {
+      "more": "Plus de designs",
+      "back": "Designs précédents"
     }
   },
   "lighty": {
