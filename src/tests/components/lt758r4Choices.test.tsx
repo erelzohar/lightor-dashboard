@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SectionPanel from '../../components/siteEditor/SectionPanel';
 import { movesByItself } from '../../components/siteEditor/DesignChoices';
@@ -12,6 +12,10 @@ import { DEFAULT_VARIANT, FREE_DEFAULTS, LAYOUTS, LOOPED_FREE, SECTIONS, blockLo
  * cards"; and the numbers section's second look, "מספרים שסופרים" /
  * "Counting numbers", beside "מספרים בתאים" / "Numbers in cells", the look it
  * always had. Each a picture, and a loop: their motion is the point.
+ * LT-765 (Erel: "a completely new design"): the first look is now one card
+ * ("מספרים בכרטיס" / "Numbers in a card", still 'band', still stored as none),
+ * and a third, "כרטיסים צבעוניים" / "Colour cards", a still picture (it only
+ * counts once as it comes into view: free).
  */
 
 const { t, plan } = vi.hoisted(() => ({
@@ -84,45 +88,55 @@ describe("the highlights' three new looks", () => {
 describe("the numbers section's looks", () => {
   const site = (variant?: string) => ({ design: {}, blocks: [{ id: 's1', type: 'stats', ...(variant ? { variant } : {}), props: { items: [{ value: '15+', label: 'years' }] } }] });
 
-  it('are named, the cells are its look until picked (stored as none), the count is free and loops', () => {
-    expect(SECTIONS.stats.variants).toEqual(['band', 'count']);
-    expect(['band', 'count'].map((v) => sectionLabel('stats', v, 'he'))).toEqual(['מספרים בתאים', 'מספרים שסופרים']);
-    expect(['band', 'count'].map((v) => sectionLabel('stats', v, 'en'))).toEqual(['Numbers in cells', 'Counting numbers']);
-    // Elsewhere 'band' keeps its own name.
+  it('are named, the card is its look until picked (stored as none), the colour cards and the count are free, the count loops', () => {
+    // LT-765: the first look renamed (it is one card now), the colour cards beside it.
+    expect(SECTIONS.stats.variants).toEqual(['band', 'cards', 'count']);
+    expect(['band', 'cards', 'count'].map((v) => sectionLabel('stats', v, 'he'))).toEqual(['מספרים בכרטיס', 'כרטיסים צבעוניים', 'מספרים שסופרים']);
+    expect(['band', 'cards', 'count'].map((v) => sectionLabel('stats', v, 'en'))).toEqual(['Numbers in a card', 'Colour cards', 'Counting numbers']);
+    // Elsewhere 'band' and 'cards' keep their own names.
     expect(sectionLabel('features', 'band', 'en')).toBe('Band');
+    expect(sectionLabel('faq', 'cards', 'en')).toBe('Cards');
     expect(DEFAULT_VARIANT.stats).toBe('band');
     expect(blockLookOf('stats', undefined, {})).toBe('band');
     expect(variantToStore('stats', 'band')).toBeUndefined();
+    expect(variantToStore('stats', 'cards')).toBe('cards');
     expect(variantToStore('stats', 'count')).toBe('count');
-    expect(isPaidDesign('stats', 'count')).toBe(false);
+    for (const v of ['cards', 'count']) expect(isPaidDesign('stats', v)).toBe(false);
     expect(movesByItself('stats', 'count')).toBe(true);
     expect(movesByItself('stats', 'band')).toBe(false);
+    expect(movesByItself('stats', 'cards')).toBe(false);
   });
 
-  it("the cells lit until picked, the count's loop, a pick stored on the block (the cells as none)", async () => {
+  it("the card lit until picked, the colour cards' picture, the count's loop, a pick stored on the block (the card as none)", async () => {
     const onUpdate = panel(site(), 's1', 'stats');
     await settled();
-    expect(chip('Numbers in cells')).toHaveAttribute('aria-checked', 'true');
-    expect(chip('Numbers in cells').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-band.webp');
+    expect(chip('Numbers in a card')).toHaveAttribute('aria-checked', 'true');
+    expect(chip('Numbers in a card').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-band.webp');
+    expect(chip('Colour cards').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-cards.webp');
     expect(chip('Counting numbers').querySelector('img')?.getAttribute('src')).toBe('/designs/en/stats-count.anim.webp');
+    fireEvent.click(chip('Colour cards'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('cards');
     fireEvent.click(chip('Counting numbers'));
-    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('count');
+    expect(onUpdate.mock.calls[1][0].blocks[0].variant).toBe('count');
   });
 
-  it('a counting section picks the cells back: no look stored', async () => {
-    const onUpdate = panel(site('count'), 's1', 'stats');
-    await settled();
-    expect(chip('Counting numbers')).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(chip('Numbers in cells'));
-    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBeUndefined();
+  it('a section in another look picks the card back: no look stored', async () => {
+    for (const look of ['count', 'cards']) {
+      const onUpdate = panel(site(look), 's1', 'stats');
+      await settled();
+      expect(chip(look === 'count' ? 'Counting numbers' : 'Colour cards')).toHaveAttribute('aria-checked', 'true');
+      fireEvent.click(chip('Numbers in a card'));
+      expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBeUndefined();
+      cleanup();
+    }
   });
 
-  it('the free plan has it too, unmarked', async () => {
+  it('the free plan has them too, unmarked', async () => {
     plan.motionDesigns = false;
     const onUpdate = panel(site(), 's1', 'stats');
     await settled();
-    expect(chip('Counting numbers').querySelector('[data-testid="paid-mark"]')).toBeNull();
-    fireEvent.click(chip('Counting numbers'));
-    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('count');
+    for (const name of ['Colour cards', 'Counting numbers']) expect(chip(name).querySelector('[data-testid="paid-mark"]')).toBeNull();
+    fireEvent.click(chip('Colour cards'));
+    expect(onUpdate.mock.calls[0][0].blocks[0].variant).toBe('cards');
   });
 });

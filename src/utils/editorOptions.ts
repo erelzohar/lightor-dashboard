@@ -33,9 +33,11 @@ const OWN_NAMES: Record<string, Named> = {
   },
   // LT-758 (round 4): the highlights' pictures fanned ('fan' is also the opening's "מניפת תמונות" / "Fanned pictures").
   features: { fan: { he: 'תמונות במניפה', en: 'Fanned cards' } },
-  // LT-758 (round 4): the figures in their ruled cells as they always were, and counting up (Erel's pick).
+  // LT-758 (round 4): the figures counting up (Erel's pick). LT-765 (Erel: "a completely new design"): the first
+  // look, still 'band', is now the figures in one card split by thin lines; 'cards' the figures as colour cards.
   stats: {
-    band: { he: 'מספרים בתאים', en: 'Numbers in cells' },
+    band: { he: 'מספרים בכרטיס', en: 'Numbers in a card' },
+    cards: { he: 'כרטיסים צבעוניים', en: 'Colour cards' },
     count: { he: 'מספרים שסופרים', en: 'Counting numbers' },
   },
   // LT-610: the blog's section on the home page (Erel's pastes).
@@ -448,8 +450,9 @@ export const SECTIONS: Record<string, SectionDef> = {
   // LT-758 (round 3): its first look, the strip as it always was, and the shining notice (paid).
   announcement: { label: { he: 'הודעה', en: 'Announcement' }, variants: ['plain', 'shine'] },
   manifesto: { label: { he: 'הצהרה', en: 'Statement' }, variants: ['display', 'ruled', 'outline', 'marker', 'soft'] },
-  // LT-758 (round 4): its first look, the ruled cells as they always were, and the figures counting up (free).
-  stats: { label: { he: 'מספרים', en: 'Numbers' }, variants: ['band', 'count'] },
+  // LT-758 (round 4): its first look and the figures counting up; LT-765: the first look anew (one card) and the
+  // colour cards, each with an icon and one with the site's own picture (all free: they move once at most).
+  stats: { label: { he: 'מספרים', en: 'Numbers' }, variants: ['band', 'cards', 'count'] },
   pullQuote: { label: { he: 'ציטוט', en: 'Quote' } },
   process: { label: { he: 'שלבים', en: 'Steps' }, variants: ['steps', 'rail', 'grid', 'pinned'] },
   hours: { label: { he: 'שעות פתיחה', en: 'Opening hours' }, variants: ['table', 'strip'] },
