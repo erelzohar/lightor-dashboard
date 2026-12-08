@@ -2322,7 +2322,10 @@
       "serviceImage": "Imagen del servicio",
       "businessName": "Nombre que aparece en el sitio",
       "logo": "Logo",
-      "text": "Texto"
+      "text": "Texto",
+      "beforeImage": "Par {{n}} - antes",
+      "afterImage": "Par {{n}} - después",
+      "pairCaption": "Par {{n}} - pie de foto"
     },
     "text": {
       "count": "{{count}}/{{max}}",
@@ -2509,6 +2512,22 @@
     "paidDesign": {
       "note": "Este diseño es parte de los planes Lightor+ y Lightor Pro.",
       "upgrade": "Mejorar plan"
+    },
+    "beforeAfter": {
+      "title": "Título de la sección",
+      "pairs": "Pares de fotos",
+      "pair": "Par {{n}}",
+      "before": "Antes",
+      "after": "Después",
+      "pick": "Elegir una foto",
+      "caption": "Pie de foto (opcional)",
+      "captionPlaceholder": "p. ej.: Color y peinado, tres horas",
+      "add": "Añadir un par",
+      "remove": "Quitar este par",
+      "max": "Hasta tres pares",
+      "hint": "Dos fotos de lo mismo. Los visitantes arrastran la línea entre ellas para comparar.",
+      "incomplete": "Un par sin sus dos fotos no aparecerá en el sitio.",
+      "gallery": "Ahora esta sección muestra las dos primeras fotos de la galería. Añade un par propio para mostrar un antes y después real."
     }
   },
   "lighty": {

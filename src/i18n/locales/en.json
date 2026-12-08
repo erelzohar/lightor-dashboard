@@ -2299,7 +2299,10 @@
       "serviceImage": "Service picture",
       "businessName": "Name shown on the site",
       "logo": "Logo",
-      "text": "Text"
+      "text": "Text",
+      "beforeImage": "Pair {{n}} - before",
+      "afterImage": "Pair {{n}} - after",
+      "pairCaption": "Pair {{n}} - caption"
     },
     "text": {
       "count": "{{count}}/{{max}}",
@@ -2484,6 +2487,22 @@
     "paidDesign": {
       "note": "This design is part of the Lightor+ and Lightor Pro plans.",
       "upgrade": "Upgrade"
+    },
+    "beforeAfter": {
+      "title": "Section title",
+      "pairs": "Picture pairs",
+      "pair": "Pair {{n}}",
+      "before": "Before",
+      "after": "After",
+      "pick": "Choose a picture",
+      "caption": "Caption (optional)",
+      "captionPlaceholder": "e.g. Colour and a blow-dry, three hours",
+      "add": "Add a pair",
+      "remove": "Remove this pair",
+      "max": "Up to three pairs",
+      "hint": "Two pictures of the same thing. Visitors drag the line between them to compare.",
+      "incomplete": "A pair without both pictures will not show on the site.",
+      "gallery": "This section now shows the gallery's first two photos. Add a pair of your own to show a real before and after."
     }
   },
   "lighty": {

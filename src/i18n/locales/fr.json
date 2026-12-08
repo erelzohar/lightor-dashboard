@@ -2322,7 +2322,10 @@
       "serviceImage": "Image du service",
       "businessName": "Nom affiché sur le site",
       "logo": "Logo",
-      "text": "Texte"
+      "text": "Texte",
+      "beforeImage": "Paire {{n}} - avant",
+      "afterImage": "Paire {{n}} - après",
+      "pairCaption": "Paire {{n}} - légende"
     },
     "text": {
       "count": "{{count}}/{{max}}",
@@ -2509,6 +2512,22 @@
     "paidDesign": {
       "note": "Ce design fait partie des forfaits Lightor+ et Lightor Pro.",
       "upgrade": "Changer de forfait"
+    },
+    "beforeAfter": {
+      "title": "Titre de la section",
+      "pairs": "Paires de photos",
+      "pair": "Paire {{n}}",
+      "before": "Avant",
+      "after": "Après",
+      "pick": "Choisir une photo",
+      "caption": "Légende (facultative)",
+      "captionPlaceholder": "p. ex. : Couleur et brushing, trois heures",
+      "add": "Ajouter une paire",
+      "remove": "Retirer cette paire",
+      "max": "Jusqu'à trois paires",
+      "hint": "Deux photos de la même chose. Les visiteurs glissent la ligne entre elles pour comparer.",
+      "incomplete": "Une paire sans ses deux photos n'apparaîtra pas sur le site.",
+      "gallery": "Cette section montre pour l'instant les deux premières photos de la galerie. Ajoutez votre propre paire pour montrer un vrai avant/après."
     }
   },
   "lighty": {

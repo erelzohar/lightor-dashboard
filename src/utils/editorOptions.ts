@@ -476,7 +476,8 @@ export const SECTION_HINTS: Named = {
   blog: { he: 'הפוסטים החדשים מהבלוג', en: 'The newest posts from the blog' },
   interlude: { he: 'תמונה רחבה בין אזורים', en: 'A wide photo between sections' },
   photoPair: { he: 'שתי תמונות זו לצד זו', en: 'Two photos side by side' },
-  beforeAfter: { he: 'השוואה בין שתי תמונות', en: 'Two photos compared' },
+  // LT-758 (round 5): the owner's own pairs, compared by a line the visitor drags.
+  beforeAfter: { he: 'תמונות לפני ואחרי של העבודה שלכם', en: 'Before and after photos of your work' },
   ledger: { he: 'השירותים והמחירים ברשימה', en: 'Your services and prices, listed' },
   priceCards: { he: 'השירותים ככרטיסים', en: 'Your services as cards' },
   ticker: { he: 'שמות השירותים בפס נע', en: 'Service names in a moving strip' },

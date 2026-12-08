@@ -17,7 +17,7 @@ import { fetchWebConfig, updateWebConfig } from '../store/slices/webConfigSlice'
 import { updateAppointmentType } from '../services/appointmentsApi';
 import { deleteImage } from '../services/imagesApi';
 import globals from '../services/globals';
-import { removedStoredImages, unreferencedImages } from '../utils/aiReconcile';
+import { removedStoredImages, storedImageName, unreferencedImages } from '../utils/aiReconcile';
 import { isSiteLive } from '../utils/siteLive';
 import { useDraft, type DraftUpdate } from '../hooks/useDraft';
 import { usePreviewBridge, type SiteField, type SiteSelection } from '../hooks/usePreviewBridge';
@@ -58,6 +58,12 @@ import { cn } from '../lib/utils';
 const CLIENT_APP_URL =
   (import.meta.env.VITE_CLIENT_APP_URL as string | undefined) || 'http://localhost:5174';
 
+/** LT-758 (round 5): the pictures of the before/after pairs. */
+const pairPicturesOf = (config: WebConfig): string[] =>
+  (config.blocks ?? []).flatMap((b) => (b.type === 'beforeAfter' && Array.isArray(b.props?.pairs)
+    ? (b.props.pairs as Array<{ before?: unknown; after?: unknown }>).flatMap((p) => [p?.before, p?.after]).filter((n): n is string => typeof n === 'string')
+    : []));
+
 /** Every picture on the site, once. */
 const siteImagesOf = (config: WebConfig): string[] => {
   const names = [
@@ -65,9 +71,15 @@ const siteImagesOf = (config: WebConfig): string[] => {
     config.components?.hero?.heroImageSrc,
     ...(config.components?.portfolio?.items ?? []).map((i) => i.url),
     ...(config.appointmentTypes ?? []).map((a) => a.image ?? ''),
+    ...pairPicturesOf(config),
   ].filter((n): n is string => !!n);
   return Array.from(new Set(names));
 };
+
+/** LT-758 (round 5): a before/after picture is one of the site's own uploads (the server takes no other). */
+const UPLOAD_NAME = /^[A-Za-z0-9_-]+\.(webp|png|jpe?g)$/i;
+const isOwnUpload = (ref: string): boolean => UPLOAD_NAME.test(storedImageName(ref, globals.imagesUrl) ?? '');
+const isPairPicture = (path: string): boolean => /^blocks\.[^.]+\.props\.pairs\.\d+\.(before|after)$/.test(path);
 
 /** LT-758: the opening's look as the site draws it: its block's (a composed page), else the design's. */
 const heroLookOf = (config: unknown, section: string | null | undefined): string | undefined => {
@@ -538,7 +550,7 @@ const Editor: React.FC<{ saved: WebConfig }> = ({ saved }) => {
         <ImagePanel
           path={path}
           value={String(getAt(draft.value, path) ?? '')}
-          siteImages={seenImages}
+          siteImages={isPairPicture(path) ? seenImages.filter(isOwnUpload) : seenImages}
           onChange={(name) => setField(path, name)}
           onUploaded={(name) => uploads.current.add(name)}
           onRemove={galleryItem ? () => { update((prev) => removeAt(prev, galleryItem)); setSelection(null); } : undefined}

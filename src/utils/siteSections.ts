@@ -71,13 +71,15 @@ export const SECTION_CATALOG: { type: string; group: SectionGroup }[] = [
 ];
 
 /** Headings a new section gets, in the site's own language (they are its content, not the dashboard's). */
-const SITE_TITLES: Record<'faq' | 'testimonials' | 'about' | 'process', Record<string, string>> = {
+const SITE_TITLES: Record<'faq' | 'testimonials' | 'about' | 'process' | 'beforeAfter', Record<string, string>> = {
   faq: { he: 'שאלות נפוצות', en: 'Frequently asked questions', ar: 'الأسئلة الشائعة', fr: 'Questions fréquentes', es: 'Preguntas frecuentes' },
+  // LT-758 (round 5): as the site names the section when its title is empty (front blocks.beforeAfterTitle).
+  beforeAfter: { he: 'לפני ואחרי', en: 'Before & after', ar: 'قبل وبعد', fr: 'Avant / après', es: 'Antes y después' },
   testimonials: { he: 'מה אומרים עלינו', en: 'What our clients say', ar: 'ماذا يقول عملاؤنا', fr: 'Ce que disent nos clients', es: 'Lo que dicen nuestros clientes' },
   about: { he: 'אודות', en: 'About us', ar: 'من نحن', fr: 'À propos', es: 'Sobre nosotros' },
   process: { he: 'איך זה עובד', en: 'How it works', ar: 'كيف يعمل', fr: 'Comment ça marche', es: 'Cómo funciona' },
 };
-const siteTitle = (config: WebConfig, of: keyof typeof SITE_TITLES): string =>
+export const siteTitle = (config: WebConfig, of: keyof typeof SITE_TITLES): string =>
   SITE_TITLES[of][(config.defaultLanguage || 'he').slice(0, 2)] ?? SITE_TITLES[of].he;
 
 // The composer's reading of the about layout (lightor-back services/composer.ts).
@@ -91,6 +93,13 @@ const photosOf = (config: WebConfig): number => (config.components?.portfolio?.i
 const hasServices = (config: WebConfig): boolean => (config.appointmentTypes ?? []).some((a) => str(a?.name));
 
 const READY: SectionAvailability = { ok: true, source: 'ready' };
+
+/** LT-758 (round 5): a before/after section holds at most this many pairs (the server holds the same). */
+export const MAX_PAIRS = 3;
+
+/** A before/after made before its own pairs: it shows the gallery's first two pictures. */
+export const isGalleryBeforeAfter = (b: { type?: string; source?: string; props?: Record<string, unknown> } | null | undefined): boolean =>
+  !!b && b.type === 'beforeAfter' && b.source === 'portfolio' && !Array.isArray(b.props?.pairs);
 
 /** Whether `type` can be added to this page now, and where its content comes from. */
 export const availabilityOf = (config: WebConfig, type: string, pageSize: number): SectionAvailability => {
@@ -124,8 +133,10 @@ export const availabilityOf = (config: WebConfig, type: string, pageSize: number
     case 'interlude':
       return photos > 1 || str(c?.hero?.heroImageSrc) ? READY : { ok: false, reason: 'twoPhotos' };
     case 'photoPair':
-    case 'beforeAfter':
       return photos > 1 ? READY : { ok: false, reason: 'twoPhotos' };
+    // LT-758 (round 5): the owner's own pairs of pictures, uploaded in its panel.
+    case 'beforeAfter':
+      return { ok: true, source: 'photos' };
     case 'ledger':
     case 'priceCards':
     case 'ticker':
@@ -300,8 +311,9 @@ const blockFor = (config: WebConfig, type: string, id: string): SiteBlock => {
     case 'features': return { id, type, variant: 'bento', source: 'about.features' };
     case 'products': return { id, type, source: 'products' };
     case 'gallery':
-    case 'interlude':
-    case 'beforeAfter': return { id, type, source: 'portfolio' };
+    case 'interlude': return { id, type, source: 'portfolio' };
+    // LT-758 (round 5): its own title and pairs; the first pair waits for its two pictures.
+    case 'beforeAfter': return { id, type, props: { title: siteTitle(config, 'beforeAfter'), pairs: [{ before: '', after: '' }] } };
     case 'photoPair': return { id, type, variant: 'offset', source: 'portfolio', props: { from: photosOf(config) > 2 ? 1 : 0 } };
     case 'quote': return { id, type, source: 'testimonials' };
     case 'faq': return { id, type, source: 'faq' };
@@ -412,7 +424,6 @@ export const addSection = (
     case 'gallery':
     case 'interlude':
     case 'photoPair':
-    case 'beforeAfter':
       on('portfolio');
       break;
     case 'contact':
@@ -446,7 +457,7 @@ export const addGalleryPhoto = (config: WebConfig, imageName: string): WebConfig
     next = setAt(next, 'components.portfolio.title', GALLERY_TITLES[(config.defaultLanguage || 'he').slice(0, 2)] ?? GALLERY_TITLES.he);
   }
   const types = (next.blocks ?? []).map((b) => b.type);
-  if (types.length && !types.some((t) => t === 'gallery' || t === 'photoPair' || t === 'beforeAfter')) {
+  if (types.length && !(next.blocks ?? []).some((b) => b.type === 'gallery' || b.type === 'photoPair' || isGalleryBeforeAfter(b))) {
     next = addSection(next, 'gallery', defaultInsertIndex(types, 'gallery')).config;
   }
   return next;
@@ -493,6 +504,18 @@ export const cleanForSave = (config: WebConfig): WebConfig => {
       if ((b.type === 'announcement' || b.type === 'manifesto' || b.type === 'pullQuote') && 'text' in p && !str(p.text)) {
         changed = true;
         return [];
+      }
+      // LT-758 (round 5): a pair goes with both its pictures (the server takes no other). With none
+      // left the section goes; one made before its own pairs goes back to the gallery's two.
+      if (b.type === 'beforeAfter' && Array.isArray(p.pairs)) {
+        const pairs = list(p.pairs).filter((pair) => str(pair.before) && str(pair.after)).slice(0, MAX_PAIRS);
+        if (pairs.length === p.pairs.length) return [b];
+        changed = true;
+        if (pairs.length) return [{ ...b, props: { ...p, pairs } }];
+        if (b.source !== 'portfolio') return [];
+        const { pairs: _gone, ...rest } = p;
+        void _gone;
+        return [{ ...b, props: rest }];
       }
       return [b];
     });

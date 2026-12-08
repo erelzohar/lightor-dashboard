@@ -64,6 +64,10 @@ const RULES: Rule[] = [
   [/^blocks\.[^.]+\.props\.items\.(\d+)\.label$/, (m) => ({ ...line('statLabel', 60), n: item(m) })],
   [/^blocks\.[^.]+\.props\.steps\.(\d+)\.title$/, (m) => ({ ...line('stepTitle', 80), n: item(m) })],
   [/^blocks\.[^.]+\.props\.steps\.(\d+)\.text$/, (m) => ({ ...para('stepText', 600), n: item(m) })],
+  // LT-758 (round 5): a before/after pair's two pictures and its one-line caption (the server keeps 80).
+  [/^blocks\.[^.]+\.props\.pairs\.(\d+)\.before$/, (m) => ({ ...image('beforeImage'), n: item(m) })],
+  [/^blocks\.[^.]+\.props\.pairs\.(\d+)\.after$/, (m) => ({ ...image('afterImage'), n: item(m) })],
+  [/^blocks\.[^.]+\.props\.pairs\.(\d+)\.caption$/, (m) => ({ ...line('pairCaption', 80), n: item(m) })],
   [/^services\.[^.]+\.name$/, () => ({ ...line('serviceName', 100), store: 'service' })],
   [/^services\.[^.]+\.price$/, () => ({ ...line('servicePrice', 20), store: 'service' })],
   [/^services\.[^.]+\.image$/, () => ({ ...image('serviceImage'), store: 'service' })],

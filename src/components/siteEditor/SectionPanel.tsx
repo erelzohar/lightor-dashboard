@@ -16,6 +16,7 @@ import AddPhotoButton from './AddPhotoButton';
 import { fieldLabel, vocabLang } from './labels';
 import DesignChoices, { pictureGroup } from './DesignChoices';
 import HeadlineChoices from './HeadlineChoices';
+import BeforeAfterPairs from './BeforeAfterPairs';
 
 interface SectionPanelProps<T> {
   config: T;
@@ -131,6 +132,11 @@ function SectionPanel<T>({ config, section, sectionType, fields, onUpdate, onSel
 
       {/* LT-320: the gallery's own action — a photo from the phone or the computer. */}
       {onAddPhoto && (type === 'gallery' || type === 'portfolio') && <AddPhotoButton onAdded={onAddPhoto} />}
+
+      {/* LT-758 (round 5): the before/after section's own title and pairs of pictures. */}
+      {type === 'beforeAfter' && composed && block && (
+        <BeforeAfterPairs config={config} block={block} onUpdate={onUpdate} onSelectField={onSelectField} />
+      )}
 
       {/* LT-540: products are records of their own, kept on their page. */}
       {type === 'products' && (
@@ -316,7 +322,8 @@ function SectionPanel<T>({ config, section, sectionType, fields, onUpdate, onSel
         <p className="text-xs text-gray-500 dark:text-slate-400">{t('siteEditor.section.noOptions')}</p>
       )}
 
-      {fields.length > 0 && (
+      {/* The before/after's fields are its pairs, listed above. */}
+      {fields.length > 0 && !(type === 'beforeAfter' && composed) && (
         <div>
           <p className="text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t('siteEditor.section.fields')}</p>
           <ul className="flex flex-col gap-1">

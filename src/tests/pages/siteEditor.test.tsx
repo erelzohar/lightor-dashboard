@@ -357,7 +357,11 @@ describe('the site editor (LT-249)', () => {
     // comes empty, for the owner's photos (LT-320).
     expect(within(list).queryByText('שאלות נפוצות')).toBeNull();
     expect(within(list).getByText('גלריה').closest('button')).toBeEnabled();
-    expect(within(list).getByText('siteEditor.sections.badge.photos')).toBeInTheDocument();
+    expect(within(within(list).getByText('גלריה').closest('button') as HTMLElement).getByText('siteEditor.sections.badge.photos')).toBeInTheDocument();
+    // LT-758 (round 5): before and after, among the pictures, for the owner's own pairs (no gallery photos needed).
+    const beforeAfter = within(list).getByText('לפני ואחרי').closest('button') as HTMLElement;
+    expect(beforeAfter).toBeEnabled();
+    expect(within(beforeAfter).getByText('siteEditor.sections.badge.photos')).toBeInTheDocument();
 
     fireEvent.click(within(list).getByText('שלבים'));
     expect(aiService.draftSection).toHaveBeenCalledWith('process');
@@ -428,6 +432,64 @@ describe('the site editor (LT-249)', () => {
     fireEvent.click(screen.getByText('siteEditor.save'));
     await waitFor(() => expect(deleteImage).toHaveBeenCalledWith('dropped.webp'));
     expect(deleteImage).not.toHaveBeenCalledWith('kept.webp');
+  });
+
+  // LT-758 (round 5): before and after - added from the list, each picture picked in the picture panel.
+  it('adds a before/after, picks its pictures among the uploads only, and saves the pair', async () => {
+    state.webConfig.data = {
+      ...saved,
+      components: { ...saved.components, portfolio: { visible: true, title: 'Work', items: [{ url: 'https://api.lightor.app/packs/beauty/3.jpg' }, { url: 'mine.webp' }] } },
+    } as unknown as WebConfig;
+    vi.mocked(uploadImage).mockReset().mockResolvedValue({ imageName: 'before-1.webp' } as Awaited<ReturnType<typeof uploadImage>>);
+    renderEditor();
+    await fromSite({ type: 'LT_READY' });
+    toSections();
+    fireEvent.click(screen.getByText('siteEditor.sections.add'));
+    fireEvent.click(within(await screen.findByTestId('add-section-panel')).getByText('לפני ואחרי'));
+    const pairs = await screen.findByTestId('before-after-pairs');
+    expect(screen.getByLabelText('siteEditor.beforeAfter.title')).toHaveValue('לפני ואחרי');
+    const block = () => lastConfig().blocks?.find((b) => b.type === 'beforeAfter');
+    await waitFor(() => expect(block()?.props).toEqual({ title: 'לפני ואחרי', pairs: [{ before: '', after: '' }] }));
+
+    // The "before" picture: uploaded in its own panel.
+    fireEvent.click(within(pairs).getByTestId('pair-0-before'));
+    const picturePanel = await screen.findByTestId('image-panel');
+    expect(within(picturePanel).getByText('siteEditor.fields.beforeImage:1')).toBeInTheDocument();
+    // The site's pictures offered are its uploads: no pack photo (the server takes no other).
+    const offered = () => within(screen.getByTestId('image-panel')).queryAllByRole('button', { name: 'siteEditor.image.use' }).map((b) => b.querySelector('img')!.getAttribute('src'));
+    expect(offered().some((src) => src?.includes('/packs/'))).toBe(false);
+    expect(offered().some((src) => src?.endsWith('mine.webp'))).toBe(true);
+    fireEvent.change(within(picturePanel).getByTestId('image-input'), { target: { files: [new File(['x'], 'b.jpg', { type: 'image/jpeg' })] } });
+    await waitFor(() => expect((block()?.props?.pairs as { before: string }[])[0].before).toBe('before-1.webp'));
+
+    // The "after" picture, picked on the site, then one of its uploads.
+    await fromSite({ type: 'LT_SELECT', kind: 'image', path: `blocks.${block()?.id}.props.pairs.0.after`, section: block()?.id, sectionType: 'beforeAfter', count: 1 });
+    expect(await within(await screen.findByTestId('image-panel')).findByText('siteEditor.fields.afterImage:1')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByTestId('image-panel')).getAllByRole('button', { name: 'siteEditor.image.use' }).find((b) => b.querySelector('img')!.getAttribute('src')!.endsWith('mine.webp'))!);
+    await waitFor(() => expect((block()?.props?.pairs as { after: string }[])[0].after).toBe('mine.webp'));
+
+    // Back to the section: the pair stands complete.
+    fireEvent.click(screen.getByLabelText('siteEditor.back'));
+    expect(await screen.findByTestId('before-after-pairs')).toBeInTheDocument();
+    expect(screen.queryByText('siteEditor.beforeAfter.incomplete')).toBeNull();
+
+    fireEvent.click(screen.getByText('siteEditor.save'));
+    await waitFor(() => expect(updateWebConfig).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(updateWebConfig).mock.calls[0][0] as Partial<WebConfig>;
+    expect(payload.blocks?.find((b) => b.type === 'beforeAfter')?.props).toEqual({ title: 'לפני ואחרי', pairs: [{ before: 'before-1.webp', after: 'mine.webp' }] });
+  });
+
+  it('saves no before/after whose pair is missing a picture', async () => {
+    renderEditor();
+    await fromSite({ type: 'LT_READY' });
+    toSections();
+    fireEvent.click(screen.getByText('siteEditor.sections.add'));
+    fireEvent.click(within(await screen.findByTestId('add-section-panel')).getByText('לפני ואחרי'));
+    await screen.findByTestId('before-after-pairs');
+    fireEvent.click(screen.getByText('siteEditor.save'));
+    await waitFor(() => expect(updateWebConfig).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(updateWebConfig).mock.calls[0][0] as Partial<WebConfig>;
+    expect(payload.blocks?.some((b) => b.type === 'beforeAfter')).toBe(false);
   });
 
   it("opens the owner's fields when the AI cannot draft, and reviews are always the owner's; Save leaves empty ones out", async () => {
