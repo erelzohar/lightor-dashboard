@@ -147,17 +147,56 @@ describe('prices for a country (LT-695)', () => {
     paddle.PricePreview.mockReset();
   });
 
+  /** The server's GET /api/paddle/prices answer for a country (LT-770). */
+  const pricesAnswer = (local: boolean, pricedAs: string | null) =>
+    vi.spyOn(apiClient, 'get').mockResolvedValue(answered({ local, pricedAs }));
+
   it('asks for the United States price, and reports it in dollars', async () => {
+    const get = pricesAnswer(true, 'US');
     paddle.PricePreview.mockResolvedValue(preview('USD', '4900', '$49.00'));
     const plans = await fetchUpgradePlans('US');
+    expect(get).toHaveBeenCalledWith(`${globals.paddleUrl}prices`, expect.objectContaining({ params: { country: 'US' } }));
     expect(paddle.PricePreview).toHaveBeenCalledWith(expect.objectContaining({ address: { countryCode: 'US' } }));
     expect(plans).toEqual([expect.objectContaining({ plan: 'pro', priceId: 'pri_pro_m', formatted: '$49.00', amount: 49, currency: 'USD', interval: 'month' })]);
   });
 
-  it('names no country when none is given: Paddle goes by the browser, as before', async () => {
+  it('names no country when none is given: Paddle goes by the browser, as before, and the server is not asked', async () => {
+    const get = vi.spyOn(apiClient, 'get');
     paddle.PricePreview.mockResolvedValue(preview('ILS', '11900', '₪119.00'));
     await fetchUpgradePlans();
     await fetchUpgradePlans(null);
     for (const [request] of paddle.PricePreview.mock.calls) expect(request).not.toHaveProperty('address');
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  // LT-770: Paddle has no price of its own for most countries, so the server says whose prices are sold.
+  it('a British, German or French business is shown the United States price, as its checkout sells it', async () => {
+    pricesAnswer(true, 'US');
+    paddle.PricePreview.mockResolvedValue(preview('USD', '4900', '$49.00'));
+    for (const country of ['GB', 'DE', 'FR']) {
+      paddle.PricePreview.mockClear();
+      const plans = await fetchUpgradePlans(country);
+      expect(paddle.PricePreview).toHaveBeenCalledWith(expect.objectContaining({ address: { countryCode: 'US' } }));
+      expect(plans[0]).toMatchObject({ currency: 'USD', formatted: '$49.00' });
+    }
+  });
+
+  it('Canada with its own full set is shown its own prices', async () => {
+    pricesAnswer(true, 'CA');
+    paddle.PricePreview.mockResolvedValue(preview('CAD', '5200', 'CA$52.00'));
+    await fetchUpgradePlans('CA');
+    expect(paddle.PricePreview).toHaveBeenCalledWith(expect.objectContaining({ address: { countryCode: 'CA' } }));
+  });
+
+  it('when the server sells the base price it names no country; with no answer, the country itself, as before', async () => {
+    pricesAnswer(false, null);
+    paddle.PricePreview.mockResolvedValue(preview('ILS', '11900', '₪119.00'));
+    await fetchUpgradePlans('GB');
+    expect(paddle.PricePreview.mock.calls[0][0]).not.toHaveProperty('address');
+
+    vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network Error'));
+    paddle.PricePreview.mockClear();
+    await fetchUpgradePlans('US');
+    expect(paddle.PricePreview).toHaveBeenCalledWith(expect.objectContaining({ address: { countryCode: 'US' } }));
   });
 });

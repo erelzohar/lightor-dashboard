@@ -26,7 +26,7 @@ import {
 } from '../../services/paddleApi';
 import { fetchMyEntitlements, MyEntitlements, BookingsMeter } from '../../services/entitlementsApi';
 import ExtraBookingsSwitch from './ExtraBookingsSwitch';
-import { ExtraPrice, checkoutCountry, meterExtraPrice, offerExtraPrice } from '../../utils/extraPrice';
+import { ExtraPrice, checkoutCountry, meterExtraPrice, offerCountryOf, offerExtraPrice } from '../../utils/extraPrice';
 import PlanChangeModal from './PlanChangeModal';
 import PlanCompare from './PlanCompare';
 import PlainPlans from './PlainPlans';
@@ -133,8 +133,9 @@ const BillingSection: React.FC<BillingSectionProps> = ({ leadsSite = false }) =>
       // (LT-310), nor when the account's plan could not be read (LT-315):
       // unknown is not "open", so nothing is offered.
       if (data && !data.complimentary && canOfferPurchases()) {
-        // LT-695: a business outside Israel is shown its own country's prices.
-        fetchUpgradePlans(checkoutCountry(data.billingCountry))
+        // LT-695: a business outside Israel is shown its own country's prices;
+        // LT-770: any other country outside Israel dollars, as its checkout sells.
+        fetchUpgradePlans(checkoutCountry(offerCountryOf(data)))
           // A failure to load Paddle reads as no plans: "unavailable", never
           // a spinner that turns forever (LT-315).
           .catch((): UpgradePlan[] => [])
@@ -465,7 +466,7 @@ const BillingSection: React.FC<BillingSectionProps> = ({ leadsSite = false }) =>
   // Until Paddle's prices arrive a business outside Israel has no currency to
   // go by, and none is guessed: a shekel price must not flash before dollars.
   const offerCurrency =
-    plansCurrency ?? meterPrice?.currency ?? (checkoutCountry(entitlements?.billingCountry) ? null : 'ILS');
+    plansCurrency ?? meterPrice?.currency ?? (checkoutCountry(offerCountryOf(entitlements)) ? null : 'ILS');
   const offerPrice: ExtraPrice | null = offerCurrency
     ? offerExtraPrice(bookingTerms, offerCurrency) ??
       // As before LT-695: in shekels the price is said even while the server names none.

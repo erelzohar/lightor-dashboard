@@ -55,3 +55,13 @@ export const offerExtraPrice = (
  */
 export const checkoutCountry = (billingCountry: string | null | undefined): string | null =>
   billingCountry && billingCountry !== 'IL' ? billingCountry : null;
+
+/**
+ * LT-770: the country the plans are offered for: the server's `offerCountry`
+ * (the business's, or where the request came from when it has no business
+ * phone); an older server's `billingCountry`.
+ */
+export const offerCountryOf = (
+  entitlements: Pick<MyEntitlements, 'billingCountry' | 'offerCountry'> | null | undefined
+): string | null =>
+  entitlements?.offerCountry !== undefined ? entitlements.offerCountry ?? null : entitlements?.billingCountry ?? null;

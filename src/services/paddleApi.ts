@@ -88,8 +88,38 @@ export interface UpgradePlan {
  * checkout transaction carries the country's price itself, so the checkout
  * needs no country from here). With none, Paddle goes by where the browser
  * is, as it always did.
+ *
+ * LT-770: every country outside Israel is sold dollars, the United States'
+ * prices, unless it has a full set of its own (Canada once all four carry
+ * it). Paddle has no price of its own for most countries, and asked for one
+ * it would answer the shekel base price, so the server says whose prices it
+ * sells `country` (`pricedAs` from GET /api/paddle/prices, the same answer
+ * the checkout is made from) and Paddle is asked for that country's.
  */
 export async function fetchUpgradePlans(country?: string | null): Promise<UpgradePlan[]> {
+  const asked = country ? await pricedAsFor(country) : null;
+  return previewPlans(asked);
+}
+
+/**
+ * LT-770: whose prices `country` is sold, as the server answers: "US" for a
+ * country with no full set of its own, the country itself when it has one,
+ * null for the base prices (Paddle then goes by the browser, as the checkout
+ * of the catalog price does). With no answer, the country itself, as before.
+ */
+async function pricedAsFor(country: string): Promise<string | null> {
+  try {
+    const response = await apiClient.get(`${globals.paddleUrl}prices`, { params: { country }, timeout: 8000 });
+    const data = response.data?.success ? response.data.data : undefined;
+    // No answer, or a server from before LT-770 (no `pricedAs`): the country itself, as before.
+    if (!data || data.pricedAs === undefined) return country;
+    return data.local === true && typeof data.pricedAs === 'string' && /^[A-Z]{2}$/.test(data.pricedAs) ? data.pricedAs : null;
+  } catch {
+    return country;
+  }
+}
+
+async function previewPlans(country: string | null): Promise<UpgradePlan[]> {
   const planOf = new Map<string, PaidPlan>();
   for (const id of [import.meta.env.VITE_PADDLE_PRICE_ID_PLUS_MONTHLY, import.meta.env.VITE_PADDLE_PRICE_ID_PLUS_YEARLY]) {
     if (id) planOf.set(id as string, 'plus');

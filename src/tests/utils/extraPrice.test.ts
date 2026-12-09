@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkoutCountry, meterExtraPrice, offerExtraPrice } from '../../utils/extraPrice';
+import { checkoutCountry, meterExtraPrice, offerCountryOf, offerExtraPrice } from '../../utils/extraPrice';
 import type { BookingsMeter } from '../../services/entitlementsApi';
 
 const meter = (b: Partial<BookingsMeter>): BookingsMeter => ({
@@ -51,6 +51,15 @@ describe('extra booking price (LT-695)', () => {
     expect(checkoutCountry('IL')).toBeNull();
     expect(checkoutCountry(null)).toBeNull();
     expect(checkoutCountry(undefined)).toBeNull();
+  });
+
+  it('LT-770: the plans are offered for the server`s offerCountry (where the request came from with no business phone), else the business`s', () => {
+    expect(offerCountryOf({ billingCountry: null, offerCountry: 'GB' })).toBe('GB');
+    expect(offerCountryOf({ billingCountry: 'IL', offerCountry: 'IL' })).toBe('IL');
+    expect(offerCountryOf({ billingCountry: null, offerCountry: null })).toBeNull();
+    // An older server names only the business's country.
+    expect(offerCountryOf({ billingCountry: 'US' })).toBe('US');
+    expect(offerCountryOf(null)).toBeNull();
   });
 });
 

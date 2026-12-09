@@ -114,6 +114,12 @@ export interface MyEntitlements {
    */
   billingCountry?: string | null;
   /**
+   * LT-770: the country the plans are offered and sold for: the business's,
+   * or with no business phone the one the request came from. Absent on an
+   * older API (then `billingCountry`).
+   */
+  offerCountry?: string | null;
+  /**
    * LT-580: the apps' store - who bills the subscription now ('apple' /
    * 'google', null for the web's card or none), which store products sell
    * each plan and the booking pack, and a pack's bookings. Absent on an older API.
